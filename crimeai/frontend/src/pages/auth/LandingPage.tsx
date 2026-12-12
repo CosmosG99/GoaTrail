@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, ListFilter, ShieldAlert } from 'lucide-react'
+import { useEffect } from 'react'
+import { ShieldAlert } from 'lucide-react'
 import { useReducedMotion } from 'motion/react'
 import { useLocation } from 'react-router-dom'
 import { GradientWaves } from '@/components/glass/GradientWaves'
 import PortalButton from '@/components/glass/PortalButton'
+import { LiveOrb } from '@/components/ui/live-orb'
 import { useUIStore } from '@/store/ui'
 import LandingSections from './LandingSections'
 
@@ -19,8 +20,6 @@ export default function LandingPage() {
   const dark = useUIStore((state) => state.isDark)
   const reduceMotion = useReducedMotion()
   const { hash, key } = useLocation()
-  const [expanded, setExpanded] = useState(false)
-  const reference = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     const behavior = reduceMotion ? 'instant' : 'smooth'
@@ -32,11 +31,6 @@ export default function LandingPage() {
     target?.focus({ preventScroll: true })
     target?.scrollIntoView({ block: 'start', behavior })
   }, [hash, key, reduceMotion])
-
-  function focusComplaint() {
-    reference.current?.focus({ preventScroll: true })
-    reference.current?.scrollIntoView({ block: 'center' })
-  }
 
   return (
     <main className="landing-surface relative isolate flex-1">
@@ -63,55 +57,18 @@ export default function LandingPage() {
             <a href="https://cybercrime.gov.in/" className="btn-primary min-h-12 !rounded-[9px] !px-6 font-semibold">
               <ShieldAlert size={19} aria-hidden="true" /> Report Cyber Fraud
             </a>
-            <PortalButton onClick={focusComplaint} className="min-h-12">Track Complaint</PortalButton>
+            <PortalButton to="/evidence" className="min-h-12">Track Complaint</PortalButton>
           </div>
         </section>
 
-        <section aria-labelledby="track-heading" className="public-card mx-auto w-full max-w-[38rem] min-w-0 rounded-2xl border border-border-default p-5 sm:p-7 lg:mx-0 lg:max-w-none">
-          <div className="flex items-center justify-between gap-3">
-            <h2 id="track-heading" className="text-2xl font-bold tracking-tight">Track Complaint</h2>
-            <ListFilter size={21} aria-hidden="true" />
-          </div>
-          <p id="sample-description" className="mt-2 text-text-secondary">Sample case progress and bank coordination timeline.</p>
-
-          <label htmlFor="complaint-reference" className="mt-5 block font-semibold">Complaint Reference</label>
-          <input ref={reference} id="complaint-reference" aria-describedby="sample-description" value="CS-2026-00142" readOnly
-            className="input mt-1 min-h-11 !rounded-[9px] font-mono" />
-          <p className="mt-1 text-sm text-text-secondary">Last updated <time dateTime="2026-12-11">11 December 2026</time></p>
-
-          <div className="mt-5 rounded-xl border border-border-default bg-bg-secondary/60 p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-mono text-xs sm:text-sm">CS-2026-00142 · UPI Fraud</p>
-              <p className="rounded-full bg-text-primary px-2.5 py-1 text-xs font-semibold text-bg-primary">Under Investigation</p>
-            </div>
-            <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-border-default pt-3 text-sm sm:gap-5">
-              <div>
-                <dt className="text-text-secondary">Reported Amount</dt>
-                <dd className="mt-1 font-mono font-medium">₹48,500</dd>
-              </div>
-              <div>
-                <dt className="text-text-secondary">Assigned Station</dt>
-                <dd className="mt-1">Panaji Cyber Crime Police Station</dd>
-              </div>
-            </dl>
-            <ol id="case-timeline" className="mt-3 list-decimal space-y-1 border-t border-border-default pb-1 pl-4 pt-3 text-sm">
-              {timeline.map(({ stage, status, detail }) => (
-                <li key={stage}>
-                  <div className="flex flex-wrap justify-between gap-x-2">
-                    <span>{stage}</span><span className="font-mono text-xs leading-5 text-text-secondary">{status}</span>
-                  </div>
-                  {expanded && <p className="mb-2 text-xs leading-relaxed text-text-secondary">{detail}</p>}
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          <div className="mt-5 flex justify-end border-t border-border-default pt-5">
-            <PortalButton onClick={() => setExpanded(!expanded)} aria-expanded={expanded} aria-controls="case-timeline">
-              {expanded ? 'Hide Timeline Details' : 'View Case Timeline'}
-              <ChevronDown size={15} className={expanded ? 'rotate-180' : ''} aria-hidden="true" />
-            </PortalButton>
-          </div>
+        <section aria-label="A live connected orb" className="flex min-h-[30rem] items-center justify-center overflow-hidden py-8 lg:min-h-[34rem] lg:py-0">
+          <LiveOrb
+            variant="white"
+            size={400}
+            interactive
+            blink
+            className="!h-[min(82vw,25rem)] !w-[min(82vw,25rem)] drop-shadow-[0_24px_32px_rgba(0,0,0,0.22)]"
+          />
         </section>
       </div>
       <LandingSections />
