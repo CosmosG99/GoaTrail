@@ -1,0 +1,36 @@
+[
+  {
+    "fir_number": "0412/2026",
+    "police_station": "Calangute",
+    "district": "North Goa",
+    "city": "Goa",
+    "occurred_at": "2026-09-28T21:40:00+05:30",
+    "registered_at": "2026-09-29T09:10:00+05:30",
+    "acts_sections": "BNS 318(4), 3(5)",
+    "place_of_occurrence": "Calangute villa booking website",
+    "latitude": 15.5449,
+    "longitude": 73.7553,
+    "brief_facts": "The complainant paid Rs 6,000 to a fake villa listing after receiving a booking link. The listing was removed before check-in. A suspect was arrested on 30.09.2026 and the transaction reference was entered in the case file.",
+    "accused_arrested_at": "2026-09-30T18:00:00+05:30",
+    "first_remanded_at": "2026-10-01T11:30:00+05:30"
+  },
+  {
+    "fir_number": "0413/2026",
+    "police_station": "Margao",
+    "district": "South Goa",
+    "city": "Goa",
+    "occurred_at": "2026-09-30T13:15:00+05:30",
+    "acts_sections": "BNS 318(4), 61(2)",
+    "brief_facts": "The complainant paid Rs 45,000 as an advance fee for a fake online job advertised in Margao. The recruiter stopped responding after the payment."
+  },
+  {
+    "fir_number": "0414/2026",
+    "police_station": "Panaji",
+    "district": "North Goa",
+    "city": "Goa",
+    "occurred_at": "2026-10-02T23:05:00+05:30",
+    "acts_sections": "BNS 318(4)",
+    "brief_facts": "A fake refund message directed the complainant to a phishing page. This test row has an invalid latitude.",
+    "latitude": "not-a-number"
+  }
+]
