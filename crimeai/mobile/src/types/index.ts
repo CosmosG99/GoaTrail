@@ -1,0 +1,631 @@
+export type UserRole = 'admin' | 'police' | 'analyst' | 'readonly'
+
+export interface User {
+  id: string
+  email: string
+  full_name: string
+  role: UserRole
+  badge_number: string | null
+  department: string | null
+  designation?: string | null
+  is_active?: boolean
+  account_status?: 'pending' | 'approved' | 'rejected' | 'suspended'
+  request_id?: string | null
+  requested_role?: UserRole | null
+  last_login_at?: string | null
+  created_at?: string
+  approved_at?: string | null
+  rejection_reason?: string | null
+}
+
+export interface SessionResponse {
+  access_token: string
+  token_type: string
+  expires_in: number
+  user_id: string
+  role: UserRole
+  full_name: string
+  email: string
+}
+
+export interface UserListResponse {
+  items: User[]
+  total: number
+}
+
+export interface AccessRequestResponse {
+  message: string
+  request_id: string
+  status: string
+}
+
+export interface UserStatsResponse {
+  total_users: number
+  pending_requests: number
+  approved_users: number
+  rejected_users: number
+  suspended_users: number
+}
+
+export interface AuditLogResponse {
+  id: string
+  user_id: string | null
+  action: string
+  resource_type: string
+  resource_id: string | null
+  method: string
+  path: string
+  ip_address: string | null
+  extra_metadata: Record<string, unknown> | null
+  created_at: string
+}
+
+export interface AuditLogListResponse {
+  items: AuditLogResponse[]
+  total: number
+}
+
+export type CrimeStatus = 'reported' | 'under_investigation' | 'resolved' | 'closed'
+export type CrimeSeverity = 1 | 2 | 3 | 4 | 5
+
+export interface Crime {
+  id: string
+  crime_type: string
+  sub_type: string | null
+  description: string | null
+  severity: CrimeSeverity
+  location_name: string | null
+  address: string | null
+  district: string | null
+  city: string
+  latitude: number
+  longitude: number
+  occurred_at: string
+  reported_at: string
+  status: CrimeStatus
+  case_number: string | null
+  assigned_officer_id: string | null
+  cluster_id: number | null
+  series_id?: string | null
+  legal_sections?: string[] | null
+  accused_arrested_at?: string | null
+  chargesheet_filed_at?: string | null
+  risk_score: number | null
+  created_at: string
+  updated_at: string
+}
+
+export interface CrimeListResponse {
+  items: Crime[]
+  total: number
+  limit: number
+  offset: number
+  has_more: boolean
+}
+
+export interface CrimeStats {
+  total_crimes: number
+  by_type: Record<string, number>
+  by_district: Record<string, number>
+  by_status: Record<string, number>
+  by_severity: Record<string, number>
+  by_month: Array<{ year: number; month: number; count: number }>
+  avg_daily_crimes: number
+  most_active_hour: number
+}
+
+export interface HeatmapPoint {
+  lat: number
+  lng: number
+  weight: number
+}
+
+export interface HotspotData {
+  district: string
+  crime_type: string
+  count: number
+  lat: number
+  lng: number
+  max_severity: number
+}
+
+export type AlertSeverity = 'low' | 'medium' | 'high' | 'critical'
+export type AlertType = 'hotspot' | 'cluster' | 'high_risk' | 'pattern' | 'system' | 'manual' | 'crime_series' | 'custody_deadline'
+
+export interface LinkedCase {
+  id: string
+  case_number: string | null
+  crime_type: string
+  district: string | null
+  occurred_at: string | null
+}
+
+export interface Alert {
+  id: string
+  title: string
+  message: string
+  alert_type: AlertType
+  severity: AlertSeverity
+  is_read: boolean
+  is_resolved: boolean
+  latitude: number | null
+  longitude: number | null
+  district: string | null
+  related_crime_id: string | null
+  target_role: string | null
+  created_at: string
+  updated_at: string
+  cases?: LinkedCase[]
+  graph_node?: string | null
+  entity_kind?: string | null
+}
+
+export interface AlertListResponse {
+  items: Alert[]
+  total: number
+  unread_count: number
+}
+
+export type NLPStatus = 'pending' | 'processing' | 'completed' | 'failed' | 'awaiting_ocr' | 'submitted_for_review'
+
+export interface TextHighlight {
+  start: number
+  end: number
+  text: string
+  kind: string
+  gloss: string
+  language: string
+}
+
+export interface CaseMapPoint {
+  id: string
+  label: string
+  crime_type: string
+  district: string | null
+  severity: number
+  occurred_at: string | null
+  series_id: string | null
+  lat: number
+  lng: number
+}
+
+export interface CaseMatch extends CaseMapPoint {
+  shared: string[]
+  same_series: boolean
+  similarity: number | null
+  reason: 'identifier' | 'series' | 'modus_operandi'
+}
+
+export interface CaseMap {
+  case: CaseMapPoint & { location_name: string | null }
+  matches: CaseMatch[]
+  counts: { identifier: number; series: number; modus_operandi: number }
+}
+
+export interface LegalAnalysis {
+  governing_code: 'IPC' | 'BNS'
+  citations: { section: string; code: 'IPC' | 'BNS' | null }[]
+  mapped: { ipc: string | null; bns: string | null; offence: string | null; crime_type: string | null; note: string | null }[]
+  suggested_crime_type: string | null
+  warnings: string[]
+  disclaimer: string
+}
+
+export interface GeminiSection {
+  code: string
+  section: string
+  reason: string
+  official_title?: string | null
+  status: 'cited_in_fir' | 'new' | 'wrong_code' | 'title_differs'
+}
+
+export interface GeminiBrief {
+  model: string
+  generated_at: string
+  governing_code: string
+  redactions: Record<string, number>
+  chars_sent: number
+  english: string
+  summary: string
+  offence: string
+  modus_operandi: string[]
+  facts: { when: string; where: string; property: string; weapon: string }
+  suggested_sections: GeminiSection[]
+  missing: string[]
+}
+
+export interface FirContext {
+  crime_type: string
+  confidence: number
+  severity: number
+  reasoning: string
+  people: { name: string; role: string; detail: string }[]
+  timeline: string[]
+  motive: string
+  relationship: string
+  premeditated: boolean
+  violence: boolean
+  injury: boolean
+  weapons: string[]
+  red_flags: string[]
+}
+
+export interface ExtractedEntities {
+  gemini?: GeminiBrief
+  context?: FirContext
+  rules_crime_type?: string | null
+  locations: string[]
+  primary_location: string | null
+  crime_type: string | null
+  crime_type_confidence: number
+  weapons: string[]
+  time_references: string[]
+  legal?: LegalAnalysis
+  language?: { code: string; name: string; script: string; confidence: number; mixed_script: boolean }
+  identifiers?: { vehicles: string[]; phones: string[]; upi_ids: string[]; amounts: number[]; fir_references?: string[]; dates?: string[] }
+  privacy?: { pii_found: Record<string, number> }
+  overall_confidence: number
+  inferred_severity: number
+  has_weapon: boolean
+  has_injury: boolean
+}
+
+export interface FIRReport {
+  id: string
+  fir_number: string
+  crime_id: string | null
+  submitted_by: string
+  incident_date: string | null
+  text: string
+  text_redacted: boolean
+  file_type: string | null
+  file_sha256: string | null
+  extracted_entities: ExtractedEntities | null
+  extraction_confidence: number | null
+  nlp_status: NLPStatus
+  nlp_error: string | null
+  language?: string | null
+  highlights?: TextHighlight[] | null
+  has_document?: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface ClusterSummary {
+  cluster_id: number
+  size: number
+  centroid_lat: number
+  centroid_lng: number
+  dominant_crime_type: string
+  crime_type_breakdown: Record<string, number>
+  avg_severity: number
+}
+
+export interface ClusterResult {
+  status: string
+  num_clusters: number
+  noise_points: number
+  total_points: number
+  coverage_pct: number
+  clusters: ClusterSummary[]
+}
+
+export type RiskLevel = 'low' | 'medium' | 'high' | 'critical'
+
+export interface RiskScore {
+  score: number
+  level: RiskLevel
+  trend: 'rising' | 'stable' | 'falling'
+  components: {
+    total_crimes: number
+    recent_7d: number
+    recent_30d: number
+    harm_per_day: number
+    trend_ratio: number
+    avg_severity: number
+  }
+}
+
+export interface RegistryOutput<T> {
+  status: 'ok' | 'not_ready'
+  message?: string
+  version?: number
+  generated_at?: string
+  metadata?: Record<string, unknown>
+  data: T | null
+}
+
+export interface ShiftPrediction {
+  district: string
+  probability: number
+  risk_level: RiskLevel
+  expected_baseline: number
+}
+
+export interface ShiftForecastBlock {
+  block_start: string
+  block_end: string
+  shift: 'night' | 'morning' | 'afternoon' | 'evening'
+  predictions: ShiftPrediction[]
+}
+
+export interface CrimeSeries {
+  series_id: string
+  crime_type: string
+  size: number
+  incident_ids: string[]
+  districts: string[]
+  cross_jurisdiction: boolean
+  first_seen: string
+  last_seen: string
+  centroid: { lat: number; lng: number }
+  radius_km: number
+  cohesion: number
+  median_gap_days: number | null
+  next_window: { from: string; to: string } | null
+  key_terms: string[]
+  languages?: string[]
+  cross_language?: boolean
+}
+
+export interface CustodyDeadline {
+  crime_id: string
+  case_number: string | null
+  crime_type: string
+  district: string | null
+  arrested_at: string
+  limit_days: 60 | 90
+  deadline: string
+  days_remaining: number
+  status: 'on_track' | 'due_soon' | 'overdue'
+  escalation: RiskLevel | null
+  clock_starts: 'remand' | 'arrest'
+  approximate: boolean
+  needs_verification: boolean
+  track_note: string | null
+}
+
+export interface CustodyDeadlineList {
+  total: number
+  overdue: number
+  due_soon: number
+  items: CustodyDeadline[]
+  basis: string
+}
+
+export interface GraphNode {
+  id: string
+  type: 'crime' | 'vehicle' | 'phone' | 'upi' | 'account' | 'series'
+  label: string
+  bank_name?: string | null
+  crime_type?: string
+  district?: string | null
+  severity?: number
+  occurred_at?: string | null
+  series_id?: string | null
+  case_count?: number
+  size?: number
+  lat?: number
+  lng?: number
+  first_seen?: string
+  last_seen?: string
+}
+
+export interface GraphPayload {
+  nodes: GraphNode[]
+  links: { source: string; target: string; kind: string }[]
+  stats: { cases: number; entities: number; series: number; districts: number }
+}
+
+export interface FreezePacket {
+  entity: { id: string; kind: 'upi' | 'account' | 'phone'; label: string; identifier: string | null }
+  complaints: {
+    crime_id: string
+    case_number: string | null
+    fir_numbers: string[]
+    occurred_at: string
+    district: string | null
+    crime_type: string
+    amount: number | null
+  }[]
+  totals: { complaints: number; districts: string[]; amount: number | null; first: string; latest: string; hours_since_latest: number }
+  draft: string
+  legal_basis: string
+}
+
+export interface Dossier {
+  case: Crime
+  fir: { id: string; fir_number: string; nlp_status: string; file_sha256: string | null; entities: ExtractedEntities | null } | null
+  narrative: { text: string; redacted: boolean; language: { code: string; name: string; script: string; confidence: number }; highlights: TextHighlight[] }
+  legal: LegalAnalysis | null
+  linked_entities: GraphNode[]
+  similar_cases: { id: string; crime_type: string; district: string | null; occurred_at: string | null; case_number: string | null; description: string; similarity: number; series_id: string | null }[]
+  series: CrimeSeries | null
+  custody: CustodyDeadline | null
+  evidence?: { links: EvidenceLink[]; s105_gap: string | null }
+  context: { within_1km_30d: number; same_type_within_1km_30d: number; district_rank_for_type: number | null; harm_weight: number | null }
+}
+
+export interface EvidenceLink {
+  id: string
+  sid: string
+  packet_hash: string | null
+  provision: string
+  provision_label: string
+  captured_at: string | null
+  note: string | null
+}
+
+export interface PatrolStop {
+  stop_number: number
+  node_id: string
+  label: string
+  lat: number
+  lng: number
+  risk_score: number
+  crime_count: number
+  distance_from_prev_km: number
+}
+
+export interface PatrolRoute {
+  route_id: string
+  strategy: string
+  district: string
+  checkpoints: PatrolStop[]
+  total_distance_km: number
+  estimated_duration_minutes: number
+  coverage_radius_km: number
+  road?: { provider: string; profile: 'car' | 'foot'; geometry: [number, number][]; distance_km: number; duration_min: number } | null
+  straight_line_km?: number
+}
+
+export interface SimulationScenario {
+  id: string
+  name: string
+  description: string
+  parameters: Record<string, { type: string; range?: [number, number]; default?: number }>
+}
+
+export interface SimulationResult {
+  simulation_id: string
+  scenario: string
+  district: string
+  num_simulations: number
+  baseline: { crimes_per_day: number; by_type: Record<string, number>; risk_level: string }
+  projected: { crimes_per_day: number; by_type: Record<string, number>; risk_level: string }
+  reduction: { p5_pct: number; p50_pct: number; p95_pct: number; confidence_interval_95: [number, number] }
+}
+
+export interface SwarmSeed {
+  crime_id: string
+  case_number: string
+  crime_type: string
+  district: string | null
+  identifier: string
+  kind: string
+  cases: number
+}
+
+export interface SwarmResult {
+  seed_case: { id: string; case_number: string | null }
+  basis: string
+  params: { days: number; runs: number; patrols: number; freeze: boolean; rate_per_day: number; street_pattern: boolean }
+  cases: Array<{ id: string; lat: number; lng: number; type: string; district: string | null; case_number: string }>
+  agents: Array<{ id: string; kind: string; label: string; anchor: [number, number]; frozen: boolean; cases: number; share: number }>
+  patrol_posts: Array<{ lat: number; lng: number }>
+  outlook: {
+    p_hit_baseline: number
+    p_hit_intervention: number
+    prevented_pct: number
+    median_hours_to_next: number | null
+    peak_hour_ist: number
+    likely_district: string | null
+  }
+  districts: Array<{ district: string; share: number }>
+  heat: Array<{ lat: number; lng: number; w: number }>
+  samples: Array<Array<{ t: number; lat: number; lng: number; agent: string; stopped: 'patrol' | 'freeze' | null }>>
+  note: string
+}
+
+export interface Connector {
+  id: string
+  name: string
+  owner: string
+  status: 'file' | 'manual' | 'planned' | 'excluded'
+  receives: string[]
+  sends: string[]
+  onboarding: string
+  guardrail: string | null
+}
+
+export interface ImportReport {
+  received: number
+  created: number
+  skipped: number
+  error_count: number
+  errors: { row: number; error: string }[]
+  link_alerts?: number
+}
+
+export interface BankReportItem {
+  id: string
+  reference: string
+  amount: number | null
+  band: string
+  priority: 'High' | 'Medium' | 'Routine'
+  reasons: string[]
+}
+
+export interface BankSummary {
+  bank: string
+  reports: BankReportItem[]
+  total_reported: number
+}
+
+export interface ScamRecommendation {
+  scope: string
+  provider: string
+  model: string
+  generated_at: string
+  counts: { at_or_above_5_lakh: number; below_5_lakh: number; unknown_amount: number }
+  headline: string
+  above_5l: { urgency: string; sla: string; summary: string; actions: string[] }
+  below_5l: { urgency: string; sla: string; summary: string; actions: string[] }
+  immediate_triggers: string[]
+  case_actions: { reference: string; tier: string; when_to_act: string; recommended_action: string }[]
+}
+
+export interface LinkCheck {
+  language: string
+  language_name: string
+  identifiers: number
+  known: number
+  matches: {
+    kind: string
+    label: string
+    case_count: number
+    districts: string[]
+  }[]
+}
+
+export interface SystemStatus {
+  uptime_seconds: number
+  version: string
+  data: Record<string, number>
+  queues: Record<string, number | null>
+  workers: string[]
+  websocket_clients: number
+  hotspot_model: { version: number; roc_auc: number | null; baseline_roc_auc: number | null; beats_baseline: boolean | null } | null
+  nlp: { embedding_model: string; languages_supported: number; zero_shot_enabled: boolean }
+}
+
+export interface ModelCard {
+  hotspot_model: {
+    version: number | null
+    trained_at: string | null
+    evaluation: {
+      roc_auc: number | null
+      baseline_roc_auc: number | null
+      beats_baseline: boolean
+      n_train: number
+      n_test: number
+    } | null
+  }
+  embedding_model: string
+  risk_index: string
+}
+
+export interface LanguageMix {
+  counts: { code: string; name: string; native: string | null; count: number }[]
+  supported: { code: string; name: string; native: string; script: string }[]
+  embedding_model: string
+}
+
+export interface ProfileChangeRequestResponse {
+  id: string
+  user_id: string
+  requested_changes: Record<string, string>
+  proof_url: string
+  status: 'pending' | 'approved' | 'rejected'
+  created_at: string
+}
