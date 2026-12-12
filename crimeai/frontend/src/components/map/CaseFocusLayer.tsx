@@ -1,4 +1,4 @@
-import { demoPoint } from '@/lib/cyberDemo'
+import { demoPlace, demoPoint } from '@/lib/cyberDemo'
 /**
  * One case and everything it matches, drawn over the crime map: the case pulses, and a line runs to each
  * match — red for a shared phone, UPI ID, account or vehicle, amber for the same series, dashed blue for a
@@ -45,7 +45,7 @@ export default function CaseFocusLayer({ focus }: { focus: CaseMap }) {
         iconAnchor: [7, 7],
       })
       const lines = [
-        `${m.district ?? 'Unknown district'} · ${m.occurred_at ? formatDate(m.occurred_at, 'dd MMM yyyy') : ''}`,
+        `${m.district ? demoPlace(m.district) : 'Unknown Goa hub'} · ${m.occurred_at ? formatDate(m.occurred_at, 'dd MMM yyyy') : ''}`,
         style.label + (m.similarity != null ? ` · ${Math.round(m.similarity * 100)}% alike` : ''),
         ...m.shared,
       ]
@@ -65,7 +65,7 @@ export default function CaseFocusLayer({ focus }: { focus: CaseMap }) {
     const c = focus.case
     L.marker(origin, { icon: focusIcon, zIndexOffset: 1000 })
       .bindPopup(popup(`New case · ${crimeTypeLabel(c.crime_type)}`, [
-        c.label, c.location_name ?? c.district ?? '', `${focus.matches.length} matching cases`,
+        c.label, demoPlace(c.location_name ?? c.district ?? ''), `${focus.matches.length} matching cases`,
       ], c.id))
       .addTo(group)
       .openPopup()

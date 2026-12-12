@@ -1,4 +1,4 @@
-import { cyberDemoText } from '@/lib/cyberDemo'
+import { cyberDemoText, demoPlace } from '@/lib/cyberDemo'
 import { useState } from 'react'
 import { CheckCheck } from 'lucide-react'
 import { useAlerts, useMarkAlertRead, useResolveAlert } from '@/hooks/useAlerts'
@@ -92,7 +92,7 @@ export default function AlertsPage() {
                       {alert.alert_type.replace(/_/g, ' ')}
                     </span>
                     {alert.district && (
-                      <span className="text-2xs text-text-muted">📍 {alert.district}</span>
+                      <span className="text-2xs text-text-muted">📍 {demoPlace(alert.district)}</span>
                     )}
                     <span className="text-2xs text-text-muted ml-auto">{timeAgo(alert.created_at)}</span>
                   </div>

@@ -1,4 +1,4 @@
-import { cyberDemoText } from '@/lib/cyberDemo'
+import { cyberDemoText, demoPlace } from '@/lib/cyberDemo'
 import { X, Bell, CheckCheck } from 'lucide-react'
 import { useUIStore } from '@/store/ui'
 import { useAlerts, useMarkAlertRead, useResolveAlert } from '@/hooks/useAlerts'
@@ -91,7 +91,7 @@ function AlertItem({ alert, onRead, onResolve, onOpen }: {
       <p className="text-xs font-medium text-text-primary mb-0.5">{cyberDemoText(alert.title)}</p>
       <p className="text-2xs text-text-secondary leading-relaxed">{cyberDemoText(alert.message)}</p>
       {alert.district && (
-        <p className="text-2xs text-text-muted mt-1">📍 {alert.district}</p>
+        <p className="text-2xs text-text-muted mt-1">📍 {demoPlace(alert.district)}</p>
       )}
       <AlertCases alert={alert} limit={4} onOpen={onOpen} />
       <div className="flex gap-2 mt-2">

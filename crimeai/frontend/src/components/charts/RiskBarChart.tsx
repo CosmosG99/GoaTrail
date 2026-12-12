@@ -4,6 +4,7 @@ import {
 } from 'recharts'
 import { useThemeColors } from '@/lib/theme'
 import { useReducedMotion } from 'motion/react'
+import { demoPlace } from '@/lib/cyberDemo'
 
 interface RiskBarChartProps {
   data: Record<string, { score: number; level: string }>
@@ -15,7 +16,7 @@ export default function RiskBarChart({ data }: RiskBarChartProps) {
   const chartData = Object.entries(data)
     .sort(([, a], [, b]) => b.score - a.score)
     .slice(0, 10)
-    .map(([district, info]) => ({ district, score: Math.round(info.score), level: info.level }))
+    .map(([district, info]) => ({ district: demoPlace(district), score: Math.round(info.score), level: info.level }))
 
   return (
     <ResponsiveContainer width="100%" height={200}>

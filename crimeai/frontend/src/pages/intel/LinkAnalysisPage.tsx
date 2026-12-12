@@ -12,6 +12,7 @@ import { NODE_COLORS, NODE_LABELS } from '@/lib/palette'
 import { getErrorMessage } from '@/services/api'
 import { insightApi } from '@/services/insight'
 import { cn, crimeTypeLabel, formatDate } from '@/utils'
+import { demoPlace } from '@/lib/cyberDemo'
 import type { GraphNode, GraphPayload } from '@/types'
 
 const LinkMap = lazy(() => import('@/components/intel/LinkMap'))
@@ -92,7 +93,7 @@ export default function LinkAnalysisPage() {
     try {
       const hits = await insightApi.graphSearch(query.trim())
       if (!hits.length) {
-        toast('No vehicle, phone or UPI ID matches that.')
+        toast('No phone, UPI ID, bank account or asset matches that.')
         return
       }
       await expand(hits[0])
@@ -131,7 +132,7 @@ export default function LinkAnalysisPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="input pl-8 py-1.5 text-xs"
-              placeholder="Vehicle no., phone or UPI ID"
+              placeholder="Phone, UPI ID, bank or asset ID"
               aria-label="Search the link graph"
             />
           </form>
@@ -169,7 +170,7 @@ export default function LinkAnalysisPage() {
             <span><b className="text-text-primary">{networks.networks.length}</b> networks</span>
             <span><b className="text-text-primary">{stats?.cases ?? 0}</b> cases</span>
             <span><b className="text-text-primary">{stats?.entities ?? 0}</b> identifiers</span>
-            <span><b className="text-text-primary">{stats?.districts ?? 0}</b> districts</span>
+            <span><b className="text-text-primary">{stats?.districts ?? 0}</b> Goa hubs</span>
           </div>
         </div>
 
@@ -178,7 +179,7 @@ export default function LinkAnalysisPage() {
                style={{ top: box.top + 12, borderColor: `${spotlit.color}88` }}>
             <span className="h-2 w-2 rounded-full" style={{ background: spotlit.color }} />
             <span className="font-semibold text-text-primary">Network {spotlit.rank}</span>
-            <span className="truncate text-text-secondary tabular-nums">{spotlit.cases.length} cases · {spotlit.identifiers.length} identifiers · {spotlit.districts.join(', ')}</span>
+            <span className="truncate text-text-secondary tabular-nums">{spotlit.cases.length} cases · {spotlit.identifiers.length} identifiers · {spotlit.districts.map(demoPlace).join(', ')}</span>
             <button type="button" onClick={() => setSpotlight(null)} className="text-text-muted hover:text-text-primary" aria-label="Clear spotlight"><X size={13} /></button>
           </div>
         )}
@@ -205,7 +206,7 @@ export default function LinkAnalysisPage() {
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-text-muted">
             <Network size={28} className="opacity-40" />
-            <p className="text-sm">No linked cases yet. Links appear once FIRs share a vehicle, phone or UPI ID.</p>
+            <p className="text-sm">No linked cyber fraud cases yet. Links appear once FIRs share a phone, UPI ID, account or asset ID.</p>
           </div>
         )}
         <p className="pointer-events-none absolute bottom-3 left-4 z-[600] rounded bg-bg-primary/70 px-2 py-0.5 text-2xs text-text-muted">
@@ -260,7 +261,7 @@ function Inspector({ node, graph, networks, spotlight, onSpotlight, onSelect, on
         {node.type === 'crime' ? (
           <dl className="mt-3 grid grid-cols-2 gap-y-2 text-xs">
             <dt className="text-text-muted">Offence</dt><dd className="text-text-primary">{crimeTypeLabel(node.crime_type ?? '')}</dd>
-            <dt className="text-text-muted">District</dt><dd className="text-text-primary">{node.district ?? '—'}</dd>
+            <dt className="text-text-muted">Goa Hub</dt><dd className="text-text-primary">{node.district ? demoPlace(node.district) : '—'}</dd>
             <dt className="text-text-muted">Date</dt><dd className="text-text-primary">{node.occurred_at ? formatDate(node.occurred_at, 'dd MMM yyyy, HH:mm') : '—'}</dd>
             <dt className="text-text-muted">Severity</dt><dd className="text-text-primary">{node.severity}/5</dd>
           </dl>
@@ -319,7 +320,7 @@ function Inspector({ node, graph, networks, spotlight, onSpotlight, onSelect, on
                 <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: NODE_COLORS[n.type] }} />
                 <span className="truncate font-mono text-text-primary">{graphNodeLabel(n)}</span>
                 <span className="ml-auto shrink-0 text-2xs text-text-muted">
-                  {n.type === 'crime' ? `${crimeTypeLabel(n.crime_type ?? '')} · ${n.district ?? ''}` : NODE_LABELS[n.type]}
+                  {n.type === 'crime' ? `${crimeTypeLabel(n.crime_type ?? '')} · ${n.district ? demoPlace(n.district) : ''}` : NODE_LABELS[n.type]}
                 </span>
               </button>
               {n.type === 'crime' && (
@@ -345,9 +346,9 @@ function NetworkList({ graph, networks, spotlight, onSpotlight, onSelect }: Omit
   return (
     <aside className="hidden w-80 shrink-0 overflow-y-auto border-l border-border-default bg-bg-secondary lg:block">
       <div className="border-b border-border-subtle p-5">
-        <h2 className="text-sm font-semibold text-text-primary">Suspected networks</h2>
+        <h2 className="text-sm font-semibold text-text-primary">Suspected fraud networks</h2>
         <p className="mt-1 text-xs leading-relaxed text-text-secondary">
-          Cases tied together by a shared vehicle, phone, UPI ID or series. Ranked by reach: more cases, identifiers and districts first.
+          Cyber fraud cases tied by a shared phone, UPI ID, bank account, asset ID or fraud ring across Goa. Ranked by reach.
         </p>
       </div>
       <ul className="space-y-2 p-3">
@@ -373,7 +374,7 @@ function NetworkList({ graph, networks, spotlight, onSpotlight, onSelect }: Omit
                 <p className="mt-1.5 pl-1.5 text-2xs tabular-nums text-text-secondary">
                   {net.cases.length} cases · {net.identifiers.length} identifiers{net.series.length ? ` · ${net.series.length} series` : ''}
                 </p>
-                <p className="mt-0.5 truncate pl-1.5 text-2xs text-text-muted">{net.districts.join(' · ') || 'No district'}</p>
+                <p className="mt-0.5 truncate pl-1.5 text-2xs text-text-muted">{net.districts.map(demoPlace).join(' · ') || 'No Goa hub'}</p>
                 {net.firstSeen && net.lastSeen && (
                   <p className="mt-0.5 pl-1.5 text-2xs tabular-nums text-text-muted">
                     {formatDate(net.firstSeen, 'dd MMM')} – {formatDate(net.lastSeen, 'dd MMM yyyy')}

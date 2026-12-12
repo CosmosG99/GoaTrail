@@ -1,4 +1,4 @@
-import { demoPoint, demoPlace, sourcePoint } from '@/lib/cyberDemo'
+import { demoPoint, demoPlace, sourcePoint, cyberDemoText } from '@/lib/cyberDemo'
 import { useEffect, useMemo, useState } from 'react'
 import { Navigation, Target, Zap } from 'lucide-react'
 import { useMutation } from '@tanstack/react-query'
@@ -162,7 +162,7 @@ export default function PatrolPage() {
           <div>
             <label className="block text-xs font-medium text-text-secondary mb-1.5">Start Position</label>
             <p className="text-2xs text-text-muted mb-2">
-              {startPos[0].toFixed(4)}, {startPos[1].toFixed(4)}
+              {demoPoint(...startPos).map((v) => v.toFixed(4)).join(', ')}
             </p>
             <button
               onClick={() => setPickingStart((v) => !v)}
@@ -220,7 +220,7 @@ export default function PatrolPage() {
 
           <AutoResize />
           <FlyTo center={demoPoint(...startPos)} />
-          <FitToRoute points={roadPath ?? straightPath} />
+          <FitToRoute points={(roadPath ?? straightPath).map(([lat, lng]) => demoPoint(lat, lng))} />
 
           {roadPath ? (
             <>
@@ -238,7 +238,7 @@ export default function PatrolPage() {
               <Tooltip direction="top" offset={[0, -12]}>Stop {i + 1} · risk {stop.risk_score.toFixed(0)}</Tooltip>
               <Popup>
                 <div>
-                  <p className="font-semibold">Stop {i + 1}: {stop.label}</p>
+                  <p className="font-semibold">Stop {i + 1}: {cyberDemoText(stop.label)}</p>
                   <p className="text-xs">Risk {stop.risk_score.toFixed(0)}/100 · {stop.crime_count} incidents</p>
                   <p className="text-xs">
                     {route.road && (stop as { road_km_from_prev?: number }).road_km_from_prev != null

@@ -3,7 +3,7 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -11,6 +11,7 @@ from app.api.v1.dependencies.auth import Analyst, Officer
 from app.core.exceptions import NotFoundError, ValidationError
 from app.core.rate_limit import limiter
 from app.db.session import get_db
+from app.nlp import gemini, groq_chat
 from app.services import entity_graph
 from app.services.bank_intelligence import bank_summaries
 from app.services.audit_service import record_audit
@@ -23,6 +24,55 @@ DbDep = Annotated[AsyncSession, Depends(get_db)]
 @router.get("/banks")
 async def banks(user: Analyst, db: DbDep) -> list[dict]:
     return await bank_summaries(db)
+
+
+class BankRecommendRequest(BaseModel):
+    bank: str | None = Field(default=None, max_length=120)
+
+
+@router.get("/banks/recommendation-status", summary="Whether AI scam-priority recommendations are configured")
+async def bank_recommendation_status(user: Analyst) -> dict:
+    provider = "groq" if groq_chat.groq_enabled() else ("gemini" if gemini.enabled() else None)
+    return {"enabled": groq_chat.ai_recommendation_enabled(), "provider": provider}
+
+
+@router.post("/banks/recommend", summary="AI prioritization for >= ₹5 Lakh vs < ₹5 Lakh cyber scams (audited)")
+@limiter.limit("12/minute")
+async def recommend_bank_actions(
+    request: Request,
+    body: BankRecommendRequest,
+    user: Analyst,
+    db: DbDep,
+) -> dict:
+    if not groq_chat.ai_recommendation_enabled():
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "AI recommendation requires GROQ_API_KEY or GEMINI_API_KEY in crimeai/backend/.env",
+        )
+    summaries = await bank_summaries(db)
+    if body.bank:
+        target = next((g for g in summaries if g["bank"].lower() == body.bank.strip().lower()), None)
+        if target is None:
+            raise NotFoundError(f"Bank '{body.bank}' not found")
+        scope_label = target["bank"]
+        reports = [{**r, "bank": target["bank"]} for r in target["reports"]]
+    else:
+        scope_label = "All Goa Cyber-Linked Banks"
+        reports = [
+            {**r, "bank": group["bank"]}
+            for group in summaries
+            for r in group["reports"]
+        ]
+    plan = await groq_chat.scam_action_recommendation(scope_label, reports)
+    await record_audit(
+        db,
+        request,
+        user,
+        action="graph.bank_recommend",
+        resource_type="bank_triage",
+        metadata={"scope": scope_label, "provider": plan["provider"], "model": plan["model"]},
+    )
+    return plan
 
 
 @router.get("/overview", summary="Every identifier linking two or more cases, with those cases and active series")

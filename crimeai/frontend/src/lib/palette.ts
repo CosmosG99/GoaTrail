@@ -11,12 +11,12 @@ export const NODE_COLORS: Record<string, string> = {
 }
 
 export const NODE_LABELS: Record<string, string> = {
-  crime: 'Case',
-  vehicle: 'Vehicle',
+  crime: 'Fraud Case',
+  vehicle: 'Asset / Vehicle ID',
   phone: 'Phone',
   upi: 'UPI ID',
   account: 'Bank account',
-  series: 'Crime series',
+  series: 'Fraud ring',
 }
 
 export const CRIME_COLORS: Record<string, string> = {

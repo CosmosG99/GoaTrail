@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowUpRight, Network } from 'lucide-react'
 import { crimeColor } from '@/lib/palette'
 import { crimeTypeLabel, formatDate } from '@/utils'
+import { demoPlace } from '@/lib/cyberDemo'
 import type { Alert } from '@/types'
 
 interface AlertCasesProps {
@@ -33,12 +34,12 @@ export default function AlertCases({ alert, limit, onOpen }: AlertCasesProps) {
             key={c.id}
             to={`/cases/${c.id}`}
             onClick={onOpen}
-            title={`${crimeTypeLabel(c.crime_type)} · ${c.district ?? 'Unknown district'}${c.occurred_at ? ` · ${formatDate(c.occurred_at, 'dd MMM yyyy')}` : ''}`}
+            title={`${crimeTypeLabel(c.crime_type)} · ${c.district ? demoPlace(c.district) : 'Unknown Goa hub'}${c.occurred_at ? ` · ${formatDate(c.occurred_at, 'dd MMM yyyy')}` : ''}`}
             className="group inline-flex items-center gap-1.5 rounded-md border border-border-default bg-bg-primary px-2 py-1 text-2xs transition-colors hover:border-accent-blue hover:bg-accent-blue/10"
           >
             <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: crimeColor(c.crime_type) }} />
             <span className="font-mono text-text-primary">{c.case_number ?? c.id.slice(0, 8)}</span>
-            {c.district && <span className="hidden text-text-muted sm:inline">{c.district}</span>}
+            {c.district && <span className="hidden text-text-muted sm:inline">{demoPlace(c.district)}</span>}
             <ArrowUpRight size={11} className="text-text-muted group-hover:text-accent-blue" />
           </Link>
         ))}

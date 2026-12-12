@@ -1,4 +1,4 @@
-import { demoPoint } from '@/lib/cyberDemo'
+import { demoPlace, demoPoint } from '@/lib/cyberDemo'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -118,7 +118,7 @@ function Theatre({ result: r, busy }: { result: SwarmResult; busy: boolean }) {
           {r.cases.map((c) => (
             <CircleMarker key={c.id} center={demoPoint(c.lat, c.lng)} radius={c.id === r.seed_case.id ? 8 : 5}
                           pathOptions={{ color: '#fff', weight: c.id === r.seed_case.id ? 3 : 1.5, fillColor: '#0d1117', fillOpacity: 0.9 }}>
-              <Tooltip>{c.case_number} · {crimeTypeLabel(c.type)} · {c.district}</Tooltip>
+              <Tooltip>{c.case_number} · {crimeTypeLabel(c.type)} · {c.district ? demoPlace(c.district) : 'Goa'}</Tooltip>
             </CircleMarker>
           ))}
           <Swarm r={r} events={events} t={t} />
@@ -357,7 +357,7 @@ function Outlook({ r }: { r: SwarmResult }) {
       <div className="mt-2 grid grid-cols-3 gap-2 border-t border-border-subtle pt-2 text-center">
         <Stat v={o.median_hours_to_next != null ? `${Math.round(o.median_hours_to_next / 24 * 10) / 10}d` : '—'} l="next hit" />
         <Stat v={`${String(o.peak_hour_ist).padStart(2, '0')}:00`} l="peak" />
-        <Stat v={o.likely_district ?? '—'} l="where" />
+        <Stat v={o.likely_district ? demoPlace(o.likely_district) : '—'} l="where" />
       </div>
     </div>
   )
@@ -436,7 +436,7 @@ function Districts({ r }: { r: SwarmResult }) {
     <div className="card space-y-1.5 p-2.5">
       {r.districts.slice(0, 5).map((d) => (
         <div key={d.district} title={`${Math.round(d.share * 100)}%`}>
-          <div className="flex justify-between text-2xs"><span className="truncate text-text-secondary">{d.district}</span><span className="tabular-nums text-text-muted">{Math.round(d.share * 100)}</span></div>
+          <div className="flex justify-between text-2xs"><span className="truncate text-text-secondary">{demoPlace(d.district)}</span><span className="tabular-nums text-text-muted">{Math.round(d.share * 100)}</span></div>
           <div className="h-1.5 rounded-full bg-bg-elevated"><div className="h-full rounded-full bg-gradient-to-r from-severity-medium to-severity-high" style={{ width: `${d.share * 100}%` }} /></div>
         </div>
       ))}

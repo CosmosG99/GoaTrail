@@ -8,6 +8,7 @@ import { getErrorMessage } from '@/services/api'
 import { intelApi } from '@/services/intel'
 import { useAuthStore } from '@/store/auth'
 import { cn, crimeTypeLabel, formatDate, timeAgo } from '@/utils'
+import { demoPlace, demoPoint } from '@/lib/cyberDemo'
 import type { CrimeSeries, CustodyDeadline } from '@/types'
 
 type Tab = 'series' | 'custody'
@@ -42,7 +43,7 @@ export default function IntelPage() {
                 tab === t ? 'bg-bg-elevated text-text-primary' : 'text-text-muted hover:text-text-secondary',
               )}
             >
-              {t === 'series' ? 'Crime Series' : 'Custody Deadlines'}
+              {t === 'series' ? 'Fraud Rings' : 'Custody Deadlines'}
             </button>
           ))}
         </div>
@@ -122,7 +123,7 @@ function SeriesCard({ series }: { series: CrimeSeries }) {
         {series.cross_jurisdiction && <Badge variant="red" size="sm">Cross-station</Badge>}
       </div>
       <div className="grid grid-cols-3 gap-2 text-xs">
-        <Metric label="Areas" value={series.districts.join(', ') || '—'} />
+        <Metric label="Goa Hubs" value={series.districts.map(demoPlace).join(', ') || '—'} />
         <Metric label="Footprint" value={`${series.radius_km.toFixed(1)} km`} />
         <Metric label="MO cohesion" value={series.cohesion.toFixed(2)} />
         <Metric label="First seen" value={formatDate(series.first_seen, 'dd MMM')} />
@@ -137,8 +138,7 @@ function SeriesCard({ series }: { series: CrimeSeries }) {
       ) : (
         <p className="text-xs text-severity-medium">
           If the pattern holds, next incident expected {formatDate(series.next_window.from, 'dd MMM')} –{' '}
-          {formatDate(series.next_window.to, 'dd MMM')} near {series.centroid.lat.toFixed(4)},{' '}
-          {series.centroid.lng.toFixed(4)}.
+          {formatDate(series.next_window.to, 'dd MMM')} near {demoPoint(series.centroid.lat, series.centroid.lng).map((v) => v.toFixed(4)).join(', ')}.
         </p>
       ))}
       {series.key_terms.length > 0 && (
@@ -195,7 +195,7 @@ function CustodyTab() {
               <tr key={c.crime_id} className="table-row">
                 <td className="table-td font-mono text-xs">{c.case_number ?? c.crime_id.slice(0, 8)}</td>
                 <td className="table-td text-xs">{crimeTypeLabel(c.crime_type)}</td>
-                <td className="table-td text-xs text-text-secondary">{c.district ?? '—'}</td>
+                <td className="table-td text-xs text-text-secondary">{c.district ? demoPlace(c.district) : '—'}</td>
                 <td className="table-td text-xs">{formatDate(c.arrested_at, 'dd MMM yyyy')}</td>
                 <td className="table-td text-xs">
                   {c.limit_days} days

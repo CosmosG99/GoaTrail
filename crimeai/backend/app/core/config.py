@@ -128,6 +128,11 @@ class Settings(BaseSettings):
     VERTEX_CREDENTIALS_FILE: str = ""
     GEMINI_TIMEOUT_SECONDS: float = 30.0
 
+    # Groq LLM API for the cyber-fraud-only chatbot and scam priority recommendations.
+    GROQ_API_KEY: str = ""
+    GROQ_MODEL: str = "openai/gpt-oss-20b"
+    GROQ_TIMEOUT_SECONDS: float = 30.0
+
     LOG_LEVEL: str = "INFO"
     LOG_FORMAT: Literal["json", "console"] = "json"
 

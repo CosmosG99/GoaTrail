@@ -3,6 +3,7 @@ import { Moon, Sun, Sunrise, Sunset } from 'lucide-react'
 import Badge from '@/components/ui/Badge'
 import { mlApi } from '@/services/ml'
 import { formatDate, timeAgo } from '@/utils'
+import { demoPlace } from '@/lib/cyberDemo'
 import type { RiskLevel, ShiftForecastBlock } from '@/types'
 
 const SHIFT_ICON = { night: Moon, morning: Sunrise, afternoon: Sun, evening: Sunset } as const
@@ -25,7 +26,7 @@ function ShiftColumn({ block }: { block: ShiftForecastBlock }) {
       </div>
       {block.predictions.slice(0, 4).map((p) => (
         <div key={p.district} className="flex items-center justify-between gap-2">
-          <span className="text-xs text-text-secondary truncate">{p.district}</span>
+          <span className="text-xs text-text-secondary truncate">{demoPlace(p.district)}</span>
           <Badge size="sm" variant={LEVEL_VARIANT[p.risk_level]}>
             {Math.round(p.probability * 100)}%
           </Badge>

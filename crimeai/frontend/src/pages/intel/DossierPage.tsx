@@ -1,4 +1,4 @@
-import { demoPoint, cyberDemoText } from '@/lib/cyberDemo'
+import { demoPlace, demoPoint, cyberDemoText } from '@/lib/cyberDemo'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import { Circle, CircleMarker, MapContainer, TileLayer } from 'react-leaflet'
@@ -44,7 +44,7 @@ export default function DossierPage() {
               <span className="h-2 w-2 rounded-full" style={{ background: crimeColor(c.crime_type) }} />
               {crimeTypeLabel(c.crime_type)}
             </span>
-            <span>{c.district} · {c.city}</span>
+            <span>{c.district ? demoPlace(c.district) : '—'} · {demoPlace(c.city)}</span>
             <span>{formatDate(c.occurred_at, 'EEE dd MMM yyyy, HH:mm')}</span>
             <span className="capitalize">{c.status.replace('_', ' ')}</span>
             <SeverityPips value={c.severity} />
@@ -93,7 +93,7 @@ export default function DossierPage() {
                 <GitBranch size={14} className="text-severity-high" /> Part of series {data.series.series_id}
               </h2>
               <p className="mt-2 text-xs leading-relaxed text-text-secondary">
-                {data.series.size} incidents within {data.series.radius_km.toFixed(1)} km across {data.series.districts.join(', ')}
+                {data.series.size} incidents within {data.series.radius_km.toFixed(1)} km across {data.series.districts.map(demoPlace).join(', ')}
                 {data.series.cross_language && <>, reported in {data.series.languages?.join(' and ')}</>}. MO cohesion{' '}
                 <b className="text-text-primary">{data.series.cohesion.toFixed(2)}</b>.
               </p>
@@ -215,7 +215,7 @@ function SimilarCases({ data }: { data: Dossier }) {
               <span className="min-w-0">
                 <span className="flex items-center gap-2 text-xs">
                   <span className="font-mono text-text-primary">{s.case_number}</span>
-                  <span className="text-text-muted">{crimeTypeLabel(s.crime_type)} · {s.district}</span>
+                  <span className="text-text-muted">{crimeTypeLabel(s.crime_type)} · {s.district ? demoPlace(s.district) : '—'}</span>
                   {s.series_id && <span className="rounded bg-severity-high-bg px-1.5 text-2xs text-severity-high">series</span>}
                 </span>
                 <span className="mt-0.5 block truncate text-2xs text-text-secondary">{cyberDemoText(s.description)}</span>

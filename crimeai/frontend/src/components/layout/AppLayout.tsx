@@ -4,6 +4,7 @@ import Topbar from './Topbar'
 import PortalBackdrop from './PortalBackdrop'
 import AlertPanel from '../alerts/AlertPanel'
 import ErrorBoundary from '@/components/ui/ErrorBoundary'
+import CyberFraudChatbot from '@/components/chat/CyberFraudChatbot'
 import { useUIStore } from '@/store/ui'
 
 export default function AppLayout() {
@@ -30,6 +31,7 @@ export default function AppLayout() {
 
       {/* Slide-in alert panel */}
       <AlertPanel open={alertPanelOpen} />
+      <CyberFraudChatbot />
     </div>
   )
 }

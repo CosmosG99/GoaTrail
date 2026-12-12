@@ -15,7 +15,7 @@ from app.core.config import settings
 from app.core.rate_limit import limiter
 from app.db.redis import get_redis
 from app.db.session import get_db
-from app.nlp import gemini
+from app.nlp import gemini, groq_chat
 from app.nlp.legal.bns_crosswalk import analyse_sections
 from app.nlp.parsers.crime_classifier import classify_crime_type
 from app.repositories.fir_repository import FIRRepository
@@ -55,6 +55,16 @@ class LegalSectionsRequest(BaseModel):
     incident_date: date | None = None
 
 
+class ChatTurn(BaseModel):
+    role: str = Field(..., pattern=r"^(user|assistant)$")
+    content: str = Field(..., min_length=1, max_length=2000)
+
+
+class CyberChatRequest(BaseModel):
+    message: str = Field(..., min_length=2, max_length=2000)
+    history: list[ChatTurn] = Field(default_factory=list, max_length=10)
+
+
 @router.post("/extract", summary="Extract entities, legal sections and PII-redacted text")
 @limiter.limit(settings.RATE_LIMIT_ML)
 async def extract_entities(request: Request, body: ExtractRequest, user: Officer, db: DbDep, redis: RedisDep) -> dict:
@@ -65,6 +75,34 @@ async def extract_entities(request: Request, body: ExtractRequest, user: Officer
 @router.get("/gemini", summary="Whether Gemini case briefs are switched on, and with which model")
 async def gemini_status(user: Viewer) -> dict:
     return {"enabled": gemini.enabled(), "model": settings.GEMINI_MODEL if gemini.enabled() else None}
+
+
+@router.get("/cyber-chat/status", summary="Whether the Groq cyber-fraud chatbot is configured")
+async def cyber_chat_status(user: Viewer) -> dict:
+    return {"enabled": groq_chat.groq_enabled(), "model": settings.GROQ_MODEL if groq_chat.groq_enabled() else None}
+
+
+@router.post("/cyber-chat", summary="Ask the Groq cyber-fraud-only assistant (refuses non-cyber questions)")
+@limiter.limit("20/minute")
+async def cyber_chat(request: Request, body: CyberChatRequest, user: Viewer, db: DbDep) -> dict:
+    if not groq_chat.groq_enabled():
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "Groq chatbot is not configured: add GROQ_API_KEY to crimeai/backend/.env",
+        )
+    result = await groq_chat.cyber_fraud_chat(
+        body.message,
+        [turn.model_dump() for turn in body.history],
+    )
+    await record_audit(
+        db,
+        request,
+        user,
+        action="nlp.cyber_chat",
+        resource_type="cyber_chat",
+        metadata={"model": result["model"], "refused": result["refused"]},
+    )
+    return result
 
 
 @router.post("/gemini-brief", summary="Gemini brief of pasted FIR text, without saving it (redacted first, audited)")
