@@ -53,7 +53,7 @@ export default function RequestAccessScreen({ navigation }: NativeStackScreenPro
             <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="officer@goapolice.gov.in" placeholderTextColor={COLORS.textMuted} style={styles.input} />
 
             <Text style={styles.label}>Password (min 10 chars, mixed case + digit)</Text>
-            <TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="••••••••••••" placeholderTextColor={COLORS.textMuted} style={styles.input} />
+            <TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" placeholderTextColor={COLORS.textMuted} style={styles.input} />
 
             <Text style={styles.label}>Badge Number (optional)</Text>
             <TextInput value={badgeNumber} onChangeText={setBadgeNumber} placeholder="GA-CC-104" placeholderTextColor={COLORS.textMuted} style={styles.input} />
@@ -69,7 +69,7 @@ export default function RequestAccessScreen({ navigation }: NativeStackScreenPro
                   onPress={() => setRole(r)}
                   style={[styles.roleChip, role === r && styles.roleChipActive]}
                 >
-                  <Text style={[styles.roleText, role === r && { color: '#FFF' }]}>{r}</Text>
+                  <Text style={[styles.roleText, role === r && { color: COLORS.textInverse }]}>{r}</Text>
                 </Pressable>
               ))}
             </View>
@@ -94,7 +94,7 @@ export default function RequestAccessScreen({ navigation }: NativeStackScreenPro
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bgPrimary },
+  root: { flex: 1, backgroundColor: COLORS.bgScreen },
   scroll: { padding: 20, paddingTop: 32 },
   title: { color: COLORS.textPrimary, fontSize: 18, fontWeight: '700' },
   sub: { color: COLORS.textMuted, fontSize: 12, marginTop: 4, marginBottom: 14 },

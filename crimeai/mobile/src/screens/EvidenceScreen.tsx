@@ -66,13 +66,13 @@ export default function EvidenceScreen() {
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
-              placeholder="UPI ref, bank handle, keyword…"
+              placeholder="UPI ref, bank handle, keywordâ€¦"
               placeholderTextColor={COLORS.textMuted}
               style={[styles.input, { flex: 1 }]}
             />
             <PrimaryButton
               title="Search"
-              icon={<Search size={14} color="#FFF" />}
+              icon={<Search size={14} color={COLORS.textInverse} />}
               onPress={() => searchQuery.trim().length >= 2 && search.mutate(searchQuery.trim())}
               loading={search.isPending}
             />
@@ -81,7 +81,7 @@ export default function EvidenceScreen() {
           {(search.data ?? []).map((hit) => (
             <View key={`${hit.id}-${hit.position}`} style={styles.hitRow}>
               <Text style={styles.hitTitle}>{hit.filename}</Text>
-              <Text style={styles.muted}>{hit.reference ? `${hit.reference} · ` : ''}Passage {hit.position}</Text>
+              <Text style={styles.muted}>{hit.reference ? `${hit.reference} Â· ` : ''}Passage {hit.position}</Text>
               <Text style={styles.body}>{hit.content}</Text>
             </View>
           ))}
@@ -92,7 +92,7 @@ export default function EvidenceScreen() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
             {CATEGORIES.map((c) => (
               <Pressable key={c} onPress={() => setCategory(c)} style={[styles.chip, category === c && styles.chipActive]}>
-                <Text style={[styles.chipText, category === c && { color: '#FFF' }]}>{c}</Text>
+                <Text style={[styles.chipText, category === c && { color: COLORS.textInverse }]}>{c}</Text>
               </Pressable>
             ))}
           </ScrollView>
@@ -111,7 +111,7 @@ export default function EvidenceScreen() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
               {(banks.data ?? []).map((b) => (
                 <Pressable key={b.id} onPress={() => setBankId(bankId === b.id ? '' : b.id)} style={[styles.chip, bankId === b.id && styles.chipActive]}>
-                  <Text style={[styles.chipText, bankId === b.id && { color: '#FFF' }]}>{b.name}</Text>
+                  <Text style={[styles.chipText, bankId === b.id && { color: COLORS.textInverse }]}>{b.name}</Text>
                 </Pressable>
               ))}
             </ScrollView>
@@ -134,7 +134,7 @@ export default function EvidenceScreen() {
             <Card key={item.id} style={{ gap: 4 }}>
               <Text style={styles.hitTitle}>{item.filename ?? 'Sealed Submission'}</Text>
               <Text style={styles.muted}>
-                {[item.category, item.reference, item.ocr_status].filter(Boolean).join(' · ')}
+                {[item.category, item.reference, item.ocr_status].filter(Boolean).join(' Â· ')}
               </Text>
               {item.note ? <Text style={styles.body}>{item.note}</Text> : null}
             </Card>
@@ -146,7 +146,7 @@ export default function EvidenceScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bgPrimary },
+  root: { flex: 1, backgroundColor: COLORS.bgScreen },
   scroll: { padding: 14, gap: 12, paddingBottom: 110 },
   input: {
     backgroundColor: COLORS.bgPrimary,

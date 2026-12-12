@@ -8,8 +8,8 @@ import { banksApi, getErrorMessage } from '@/services'
 import { rupees } from '@/utils'
 import type { BankReportItem, ScamRecommendation } from '@/types'
 
-const BANDS = ['All', 'Above ₹5 lakh', 'Exactly ₹5 lakh', 'Below ₹5 lakh', 'Unknown']
-const isFiveLakhOrMore = (r: BankReportItem) => r.band === 'Above ₹5 lakh' || r.band === 'Exactly ₹5 lakh'
+const BANDS = ['All', 'Above â‚¹5 lakh', 'Exactly â‚¹5 lakh', 'Below â‚¹5 lakh', 'Unknown']
+const isFiveLakhOrMore = (r: BankReportItem) => r.band === 'Above â‚¹5 lakh' || r.band === 'Exactly â‚¹5 lakh'
 
 export default function BanksScreen() {
   const [band, setBand] = useState('All')
@@ -29,7 +29,7 @@ export default function BanksScreen() {
   const totals = useMemo(() => {
     const all = (summaries.data ?? []).flatMap((g) => g.reports)
     const above = all.filter(isFiveLakhOrMore)
-    const below = all.filter((r) => r.band === 'Below ₹5 lakh')
+    const below = all.filter((r) => r.band === 'Below â‚¹5 lakh')
     return {
       aboveCount: above.length,
       aboveSum: above.reduce((s, r) => s + (r.amount ?? 0), 0),
@@ -38,18 +38,18 @@ export default function BanksScreen() {
     }
   }, [summaries.data])
 
-  if (summaries.isLoading) return <Loader label="Loading Goa bank & UPI triage…" />
+  if (summaries.isLoading) return <Loader label="Loading Goa bank & UPI triageâ€¦" />
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
       <SectionTitle
         title="Goa Bank & UPI Scam Triage"
-        subtitle="Separated at the ₹5,00,000 escalation threshold"
+        subtitle="Separated at the â‚¹5,00,000 escalation threshold"
       />
 
       <PrimaryButton
-        title={activeBank === '__all__' && recommend.isPending ? 'Generating AI Action Plan…' : 'AI Priority Recommendation (All Banks)'}
-        icon={<Sparkles size={15} color="#FFF" />}
+        title={activeBank === '__all__' && recommend.isPending ? 'Generating AI Action Planâ€¦' : 'AI Priority Recommendation (All Banks)'}
+        icon={<Sparkles size={15} color={COLORS.textInverse} />}
         onPress={() => recommend.mutate(undefined)}
         loading={activeBank === '__all__' && recommend.isPending}
         disabled={!summaries.data?.length}
@@ -65,7 +65,7 @@ export default function BanksScreen() {
         <Card style={[styles.tierCard, { borderColor: 'rgba(239,68,68,0.45)' }]}>
           <View style={styles.rowGap}>
             <ShieldAlert size={14} color={COLORS.sevHigh} />
-            <Text style={[styles.tierLabel, { color: COLORS.sevHigh }]}>≥ ₹5 LAKHS · ACT NOW</Text>
+            <Text style={[styles.tierLabel, { color: COLORS.sevHigh }]}>â‰¥ â‚¹5 LAKHS Â· ACT NOW</Text>
           </View>
           <Text style={styles.tierVal}>{totals.aboveCount} cases</Text>
           <Text style={styles.tierSum}>{rupees.format(totals.aboveSum)}</Text>
@@ -75,11 +75,11 @@ export default function BanksScreen() {
         <Card style={[styles.tierCard, { borderColor: 'rgba(59,130,246,0.45)' }]}>
           <View style={styles.rowGap}>
             <Clock size={14} color={COLORS.accentBlue} />
-            <Text style={[styles.tierLabel, { color: COLORS.accentBlue }]}>&lt; ₹5 LAKHS · TRIAGE</Text>
+            <Text style={[styles.tierLabel, { color: COLORS.accentBlue }]}>&lt; â‚¹5 LAKHS Â· TRIAGE</Text>
           </View>
           <Text style={styles.tierVal}>{totals.belowCount} cases</Text>
           <Text style={styles.tierSum}>{rupees.format(totals.belowSum)}</Text>
-          <Text style={styles.muted}>Standard batch review (4–24 hrs)</Text>
+          <Text style={styles.muted}>Standard batch review (4â€“24 hrs)</Text>
         </Card>
       </View>
 
@@ -90,13 +90,13 @@ export default function BanksScreen() {
               <Sparkles size={14} color={COLORS.accentPurple} />
               <Text style={styles.aiTitle}>{plan.scope}</Text>
             </View>
-            <Badge label={`${plan.provider} · ${plan.model}`} color={COLORS.accentPurple} />
+            <Badge label={`${plan.provider} Â· ${plan.model}`} color={COLORS.accentPurple} />
           </View>
           {plan.headline ? <Text style={styles.headline}>{plan.headline}</Text> : null}
 
           <View style={styles.planBox}>
             <View style={styles.rowBetween}>
-              <Text style={[styles.planHead, { color: COLORS.sevHigh }]}>≥ ₹5 Lakh Plan</Text>
+              <Text style={[styles.planHead, { color: COLORS.sevHigh }]}>â‰¥ â‚¹5 Lakh Plan</Text>
               <Text style={styles.muted}>{plan.above_5l.sla}</Text>
             </View>
             <Text style={styles.bodyText}>{plan.above_5l.summary}</Text>
@@ -110,12 +110,12 @@ export default function BanksScreen() {
 
           <View style={styles.planBox}>
             <View style={styles.rowBetween}>
-              <Text style={[styles.planHead, { color: COLORS.accentBlue }]}>&lt; ₹5 Lakh Plan</Text>
+              <Text style={[styles.planHead, { color: COLORS.accentBlue }]}>&lt; â‚¹5 Lakh Plan</Text>
               <Text style={styles.muted}>{plan.below_5l.sla}</Text>
             </View>
             <Text style={styles.bodyText}>{plan.below_5l.summary}</Text>
             {plan.below_5l.actions.map((a, i) => (
-              <Text key={i} style={styles.bulletText}>• {a}</Text>
+              <Text key={i} style={styles.bulletText}>â€¢ {a}</Text>
             ))}
           </View>
 
@@ -124,7 +124,7 @@ export default function BanksScreen() {
               <Text style={styles.subHead}>Case Action Priority</Text>
               {plan.case_actions.map((ca) => (
                 <View key={ca.reference} style={styles.caseActionRow}>
-                  <Text style={styles.caseRef}>{ca.reference} · {ca.tier} · {ca.when_to_act}</Text>
+                  <Text style={styles.caseRef}>{ca.reference} Â· {ca.tier} Â· {ca.when_to_act}</Text>
                   <Text style={styles.muted}>{ca.recommended_action}</Text>
                 </View>
               ))}
@@ -136,7 +136,7 @@ export default function BanksScreen() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         {BANDS.map((b) => (
           <Pressable key={b} onPress={() => setBand(b)} style={[styles.chip, band === b && styles.chipActive]}>
-            <Text style={[styles.chipText, band === b && { color: '#FFF' }]}>{b}</Text>
+            <Text style={[styles.chipText, band === b && { color: COLORS.textInverse }]}>{b}</Text>
           </Pressable>
         ))}
       </ScrollView>
@@ -155,7 +155,7 @@ export default function BanksScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={styles.bankName}>{group.bank}</Text>
                   <Text style={styles.muted}>
-                    {group.reports.length} reports · {rupees.format(group.total_reported)}
+                    {group.reports.length} reports Â· {rupees.format(group.total_reported)}
                   </Text>
                 </View>
                 <PrimaryButton
@@ -170,11 +170,11 @@ export default function BanksScreen() {
 
               {above.length > 0 && (
                 <View style={styles.tierSection}>
-                  <Text style={[styles.subHead, { color: COLORS.sevHigh }]}>≥ ₹5 Lakh · Immediate ({above.length})</Text>
+                  <Text style={[styles.subHead, { color: COLORS.sevHigh }]}>â‰¥ â‚¹5 Lakh Â· Immediate ({above.length})</Text>
                   {above.map((r) => (
                     <View key={r.id} style={styles.reportRow}>
-                      <Text style={styles.reportTitle}>{r.reference} · {r.amount != null ? rupees.format(r.amount) : 'Unknown'}</Text>
-                      <Text style={styles.muted}>{r.priority} priority · {r.reasons.join(' · ')}</Text>
+                      <Text style={styles.reportTitle}>{r.reference} Â· {r.amount != null ? rupees.format(r.amount) : 'Unknown'}</Text>
+                      <Text style={styles.muted}>{r.priority} priority Â· {r.reasons.join(' Â· ')}</Text>
                     </View>
                   ))}
                 </View>
@@ -182,11 +182,11 @@ export default function BanksScreen() {
 
               {below.length > 0 && (
                 <View style={styles.tierSection}>
-                  <Text style={[styles.subHead, { color: COLORS.accentBlue }]}>&lt; ₹5 Lakh / Unspecified ({below.length})</Text>
+                  <Text style={[styles.subHead, { color: COLORS.accentBlue }]}>&lt; â‚¹5 Lakh / Unspecified ({below.length})</Text>
                   {below.slice(0, 8).map((r) => (
                     <View key={r.id} style={styles.reportRow}>
-                      <Text style={styles.reportTitle}>{r.reference} · {r.amount != null ? rupees.format(r.amount) : 'Unknown'}</Text>
-                      <Text style={styles.muted}>{r.priority} priority · {r.reasons.join(' · ')}</Text>
+                      <Text style={styles.reportTitle}>{r.reference} Â· {r.amount != null ? rupees.format(r.amount) : 'Unknown'}</Text>
+                      <Text style={styles.muted}>{r.priority} priority Â· {r.reasons.join(' Â· ')}</Text>
                     </View>
                   ))}
                 </View>
@@ -200,7 +200,7 @@ export default function BanksScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bgPrimary },
+  root: { flex: 1, backgroundColor: COLORS.bgScreen },
   scroll: { padding: 14, gap: 12, paddingBottom: 110 },
   tierRow: { flexDirection: 'row', gap: 10 },
   tierCard: { flex: 1, gap: 4 },

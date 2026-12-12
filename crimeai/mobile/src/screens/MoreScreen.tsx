@@ -24,7 +24,7 @@ const ITEMS: NavItem[] = [
   { route: 'Swarm', title: 'Swarm Simulator', sub: '300 simulated futures with patrol & freeze levers', icon: Orbit, minRole: 'analyst' },
   { route: 'Simulation', title: 'What-If Simulation', sub: 'Monte Carlo hub intervention modeling', icon: FlaskConical, minRole: 'analyst' },
   { route: 'Integrations', title: 'Integrations', sub: 'CCTNS, NCRP 1930, e-Sakshya imports', icon: Plug, minRole: 'analyst' },
-  { route: 'Banks', title: 'Banks & ₹5L AI Triage', sub: 'Prioritised ≥ ₹5 Lakh vs < ₹5 Lakh scams', icon: Landmark, minRole: 'analyst' },
+  { route: 'Banks', title: 'Banks & â‚¹5L AI Triage', sub: 'Prioritised â‰¥ â‚¹5 Lakh vs < â‚¹5 Lakh scams', icon: Landmark, minRole: 'analyst' },
   { route: 'Admin', title: 'Admin Panel', sub: 'Approvals, users, audit logs, ML training', icon: ShieldCheck, minRole: 'admin' },
   { route: 'Profile', title: 'Profile & Server Settings', sub: 'Account details, computer IP config & logout', icon: User, minRole: 'readonly' },
 ]
@@ -53,7 +53,7 @@ export default function MoreScreen({ navigation }: { navigation: { navigate: (s:
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bgPrimary },
+  root: { flex: 1, backgroundColor: COLORS.bgScreen },
   scroll: { padding: 14, gap: 10, paddingBottom: 110 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
   iconBox: {

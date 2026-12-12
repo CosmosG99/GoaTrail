@@ -61,7 +61,7 @@ export default function LoginScreen({ navigation }: NativeStackScreenProps<AuthS
     setConnStatus(null)
     try {
       const res = await authApi.healthCheck(clean)
-      setConnStatus({ ok: true, msg: `Connected · API v${res.version}` })
+      setConnStatus({ ok: true, msg: `Connected Â· API v${res.version}` })
     } catch (err) {
       setConnStatus({ ok: false, msg: getErrorMessage(err) })
     }
@@ -88,7 +88,7 @@ export default function LoginScreen({ navigation }: NativeStackScreenProps<AuthS
           <Text style={styles.title}>
             Goa<Text style={{ color: COLORS.accentBlue }}>Trail</Text>
           </Text>
-          <Text style={styles.subtitle}>CYBER FRAUD TRACKING &amp; PREVENTION · GOA</Text>
+          <Text style={styles.subtitle}>CYBER FRAUD TRACKING &amp; PREVENTION Â· GOA</Text>
         </View>
 
         <Card style={styles.card}>
@@ -147,7 +147,7 @@ export default function LoginScreen({ navigation }: NativeStackScreenProps<AuthS
           />
 
           <Pressable onPress={() => navigation.navigate('RequestAccess')} style={styles.linkRow}>
-            <Text style={styles.linkText}>Need an account? Request Platform Access →</Text>
+            <Text style={styles.linkText}>Need an account? Request Platform Access â†’</Text>
           </Pressable>
         </Card>
 
@@ -180,7 +180,7 @@ export default function LoginScreen({ navigation }: NativeStackScreenProps<AuthS
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <PrimaryButton
                   title="Save & Test"
-                  icon={<Wifi size={14} color="#FFF" />}
+                  icon={<Wifi size={14} color={COLORS.textInverse} />}
                   onPress={() => void testConnection()}
                   style={{ flex: 1 }}
                 />
@@ -216,7 +216,7 @@ export default function LoginScreen({ navigation }: NativeStackScreenProps<AuthS
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bgPrimary },
+  root: { flex: 1, backgroundColor: COLORS.bgScreen },
   scroll: { padding: 20, paddingTop: 54, paddingBottom: 40 },
   brand: { alignItems: 'center', marginBottom: 24 },
   logo: { width: 68, height: 68, marginBottom: 10 },

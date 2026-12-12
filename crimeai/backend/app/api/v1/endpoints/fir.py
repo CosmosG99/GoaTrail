@@ -31,6 +31,7 @@ from app.nlp.documents import SUPPORTED_TYPES, sniff_content_type
 from app.nlp.multilingual import analyse
 from app.repositories.fir_repository import FIRRepository
 from app.schemas.fir import FIR_NUMBER_PATTERN, FIRCreateRequest, FIRListResponse, FIRResponse, normalise_fir_number
+from app.services import twilio_whatsapp
 from app.services.audit_service import record_audit
 from app.services.nlp_service import NLPService
 from app.services.storage import load_document, safe_filename
@@ -98,21 +99,30 @@ async def submit_fir(body: FIRCreateRequest, user: Officer, service: ServiceDep)
 
 @router.get("/evidence")
 async def list_evidence(user: Viewer, db: DbDep) -> list[dict]:
-    columns = "id, filename, category, reference, note, created_at, sha256, ocr_status"
+    columns = (
+        "e.id, e.filename, e.category, e.reference, e.note, e.victim_phone, "
+        "e.freeze_status, e.frozen_amount, e.frozen_at, e.created_at, e.sha256, e.ocr_status, "
+        "b.full_name AS bank_name"
+    )
     if user.can(UserRole.POLICE):
-        result = await db.execute(sql(f"SELECT {columns} FROM victim_evidence ORDER BY created_at DESC LIMIT 100"))
+        result = await db.execute(
+            sql(f"SELECT {columns} FROM victim_evidence e LEFT JOIN users b ON b.id = e.bank_id ORDER BY e.created_at DESC LIMIT 100")
+        )
     elif user.can(UserRole.ANALYST):
         result = await db.execute(
-            sql(f"SELECT {columns} FROM victim_evidence WHERE bank_id=:user ORDER BY created_at DESC LIMIT 100"),
+            sql(f"SELECT {columns} FROM victim_evidence e LEFT JOIN users b ON b.id = e.bank_id WHERE e.bank_id=:user ORDER BY e.created_at DESC LIMIT 100"),
             {"user": user.user_id},
         )
     else:
         result = await db.execute(
-            sql("""SELECT e.id, e.note, e.ocr_status,
+            sql("""SELECT e.id, e.note, e.ocr_status, e.reference, e.freeze_status, e.frozen_amount, e.frozen_at, e.victim_phone,
+                   b.full_name AS bank_name,
                    CASE WHEN e.ocr_status = 'indexed' THEN
                        (SELECT sum(c.tokens) FROM victim_evidence_chunks c WHERE c.evidence_id=e.id)
                    END AS indexed_tokens
-                   FROM victim_evidence e WHERE e.owner_id=:owner ORDER BY e.created_at DESC LIMIT 100"""),
+                   FROM victim_evidence e
+                   LEFT JOIN users b ON b.id = e.bank_id
+                   WHERE e.owner_id=:owner ORDER BY e.created_at DESC LIMIT 100"""),
             {"owner": user.user_id},
         )
     return [dict(row) for row in result.mappings()]
@@ -141,30 +151,44 @@ async def upload_evidence(
     reference: Annotated[str | None, Form(max_length=120)] = None,
     bank_id: Annotated[uuid.UUID | None, Form()] = None,
     note: Annotated[str | None, Form(max_length=500)] = None,
+    victim_phone: Annotated[str | None, Form(max_length=32)] = None,
 ) -> dict:
     if category not in {"UPI Transaction Receipt", "Screenshot", "Bank statement", "Other proof"}:
         raise ValidationError("Choose an evidence category.")
+    bank_name: str | None = None
     if bank_id is not None:
-        recipient = await db.execute(sql("SELECT id FROM users WHERE id=:id AND role='analyst' AND is_active"), {"id": bank_id})
-        if recipient.scalar_one_or_none() is None:
+        recipient = await db.execute(sql("SELECT full_name FROM users WHERE id=:id AND role='analyst' AND is_active"), {"id": bank_id})
+        bank_name = recipient.scalar_one_or_none()
+        if bank_name is None:
             raise ValidationError("Choose an active Bank Profile.")
     elif (await db.execute(sql("SELECT EXISTS(SELECT 1 FROM users WHERE role='analyst' AND is_active)"))).scalar_one():
         raise ValidationError("Select the Bank Profile that should receive this evidence.")
+    normalized_phone: str | None = None
+    if victim_phone and victim_phone.strip():
+        normalized_phone = twilio_whatsapp.normalize_whatsapp_number(victim_phone)
+        if normalized_phone is None:
+            raise ValidationError("Enter a valid WhatsApp phone number (e.g. +919876543210 or 9876543210).")
     data = await read_capped(file, settings.MAX_UPLOAD_BYTES)
     content_type = sniff_content_type(data)
     if content_type not in SUPPORTED_TYPES:
         raise ValidationError("Upload a PDF, PNG, JPEG, WebP, TIFF or UTF-8 text file.")
     item = {"id": uuid.uuid4(), "owner": user.user_id, "bank_id": bank_id, "filename": safe_filename(file.filename),
             "category": category, "reference": (reference or "").strip() or None,
-            "note": (note or "").strip() or None,
+            "note": (note or "").strip() or None, "victim_phone": normalized_phone,
             "content_type": content_type, "sha256": hashlib.sha256(data).hexdigest(), "data": data}
     await db.execute(sql(
-        "INSERT INTO victim_evidence (id, owner_id, bank_id, filename, category, reference, note, content_type, sha256, data) "
-        "VALUES (:id, :owner, :bank_id, :filename, :category, :reference, :note, :content_type, :sha256, :data)"
+        "INSERT INTO victim_evidence (id, owner_id, bank_id, filename, category, reference, note, victim_phone, content_type, sha256, data) "
+        "VALUES (:id, :owner, :bank_id, :filename, :category, :reference, :note, :victim_phone, :content_type, :sha256, :data)"
     ), item)
     await db.commit()
     enqueue("app.workers.tasks.nlp_tasks.process_evidence", str(item["id"]))
-    return {"id": item["id"], "ocr_status": "pending"}
+    whatsapp = await twilio_whatsapp.notify_document_received(
+        normalized_phone,
+        reference=item["reference"],
+        filename=item["filename"],
+        bank_name=bank_name,
+    )
+    return {"id": item["id"], "ocr_status": "pending", "whatsapp": whatsapp}
 
 
 @router.get("/evidence/{evidence_id}/document")
@@ -194,13 +218,24 @@ async def upload_fir(
     file: Annotated[UploadFile, File()],
     crime_id: Annotated[uuid.UUID | None, Form()] = None,
     incident_date: Annotated[datetime | None, Form()] = None,
+    victim_phone: Annotated[str | None, Form(max_length=32)] = None,
 ) -> FIRResponse:
     fir_number = normalise_fir_number(fir_number)
     if not re.fullmatch(FIR_NUMBER_PATTERN, fir_number):
         raise ValidationError("FIR number needs at least 3 letters or digits, e.g. 14/2018 or PS-0014-2018")
+    normalized_phone: str | None = None
+    if victim_phone and victim_phone.strip():
+        normalized_phone = twilio_whatsapp.normalize_whatsapp_number(victim_phone)
+        if normalized_phone is None:
+            raise ValidationError("Enter a valid WhatsApp phone number (e.g. +919876543210 or 9876543210).")
     data = await read_capped(file, settings.MAX_UPLOAD_BYTES)
     fir = await service.submit_document(
         fir_number, file.filename, data, user.user_id, crime_id=crime_id, incident_date=incident_date,
+    )
+    await twilio_whatsapp.notify_document_received(
+        normalized_phone,
+        reference=fir.fir_number,
+        filename=safe_filename(file.filename),
     )
     return to_response(fir, user)
 

@@ -1,8 +1,9 @@
-import { CloudUpload, FileUp } from 'lucide-react'
+import { CloudUpload, FileUp, MessageSquare } from 'lucide-react'
 import { useRef, useState, type DragEvent, type FormEvent } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
+import toast from 'react-hot-toast'
 import PortalButton from '@/components/glass/PortalButton'
-import { firApi, getErrorMessage } from '@/services'
+import { firApi, getErrorMessage, type WhatsAppDelivery } from '@/services'
 import { cn } from '@/utils'
 
 const fileTypes = /\.(pdf|png|jpe?g|webp|tiff?|txt)$/i
@@ -15,14 +16,27 @@ export default function EvidenceUploadForm({ onUploaded }: { onUploaded: () => v
   const [file, setFile] = useState<File | null>(null)
   const [dragging, setDragging] = useState(false)
   const [fileError, setFileError] = useState('')
-  const [receipt, setReceipt] = useState(false)
+  const [receipt, setReceipt] = useState<WhatsAppDelivery | null>(null)
   const banks = useQuery({ queryKey: ['evidence-banks'], queryFn: firApi.evidenceBanks })
   const upload = useMutation({
     mutationFn: firApi.uploadEvidence,
-    onSuccess: () => {
+    onSuccess: (res) => {
       form.current?.reset()
       setFile(null)
-      setReceipt(true)
+      setReceipt(
+        res.whatsapp ?? {
+          sent: false,
+          status: 'logged',
+          to: null,
+          sid: null,
+          detail: 'Evidence logged.',
+        },
+      )
+      if (res.whatsapp?.sent) {
+        toast.success(`WhatsApp confirmation sent to ${res.whatsapp.to}`)
+      } else {
+        toast.success('Evidence sealed and submitted.')
+      }
       onUploaded()
     },
   })
@@ -30,7 +44,7 @@ export default function EvidenceUploadForm({ onUploaded }: { onUploaded: () => v
   function selectFile(files: FileList | null) {
     if (!files?.length || upload.isPending) return
     upload.reset()
-    setReceipt(false)
+    setReceipt(null)
     setFile(null)
     if (files.length !== 1) {
       setFileError('Choose one file at a time.')
@@ -62,7 +76,8 @@ export default function EvidenceUploadForm({ onUploaded }: { onUploaded: () => v
     const data = new FormData(event.currentTarget)
     data.set('file', file)
     if (!data.get('bank_id')) data.delete('bank_id')
-    setReceipt(false)
+    if (!String(data.get('victim_phone') || '').trim()) data.delete('victim_phone')
+    setReceipt(null)
     upload.mutate(data)
   }
 
@@ -130,6 +145,22 @@ export default function EvidenceUploadForm({ onUploaded }: { onUploaded: () => v
               <input className="auth-input mt-1.5" name="reference" maxLength={120} />
             </label>
           </div>
+          <label className="block text-sm font-semibold">
+            <span className="inline-flex items-center gap-1.5">
+              <MessageSquare size={14} aria-hidden="true" />
+              WhatsApp Number for Instant Updates <span className="font-normal text-text-muted">(Twilio)</span>
+            </span>
+            <input
+              className="auth-input mt-1.5"
+              type="tel"
+              name="victim_phone"
+              maxLength={32}
+              placeholder="e.g. +91 98765 43210"
+            />
+            <span className="mt-1 block text-xs font-normal text-text-muted">
+              We immediately ping this WhatsApp number on upload and notify you automatically when the bank freezes the funds.
+            </span>
+          </label>
           {banks.isError && <p role="alert" className="text-sm">
             Could not load bank profiles. <button type="button" className="underline underline-offset-4" onClick={() => void banks.refetch()}>Retry</button>
           </p>}
@@ -137,7 +168,16 @@ export default function EvidenceUploadForm({ onUploaded }: { onUploaded: () => v
             {upload.isPending ? 'Uploading…' : 'Upload & Seal Evidence'}
           </PortalButton>
           {upload.error && <p role="alert" className="text-sm font-medium">{getErrorMessage(upload.error)}</p>}
-          {receipt && <p role="status" className="text-sm font-medium">Evidence sealed and submitted. Token count will appear after OCR.</p>}
+          {receipt && (
+            <div role="status" className="rounded-xl border border-border-default bg-bg-elevated p-3 text-sm space-y-1">
+              <p className="font-medium">Evidence sealed and submitted. Token count will appear after OCR.</p>
+              <p className="text-xs text-text-secondary">
+                {receipt.sent
+                  ? `WhatsApp ping sent to ${receipt.to} (${receipt.sid}).`
+                  : `WhatsApp status (${receipt.status}): ${receipt.detail}`}
+              </p>
+            </div>
+          )}
         </fieldset>
       </form>
     </section>

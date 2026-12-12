@@ -125,8 +125,8 @@ export default function LinkAnalysisScreen({ navigation }: { navigation: { navig
           lng: pt[1],
           color: NODE_COLORS.crime,
           radius: 6,
-          title: `${n.label} · ${crimeTypeLabel(n.crime_type ?? '')}`,
-          subtitle: `${demoPlace(n.district)} · Sev ${n.severity ?? '-'}/5`,
+          title: `${n.label} Â· ${crimeTypeLabel(n.crime_type ?? '')}`,
+          subtitle: `${demoPlace(n.district)} Â· Sev ${n.severity ?? '-'}/5`,
         })
       }
     }
@@ -138,7 +138,7 @@ export default function LinkAnalysisScreen({ navigation }: { navigation: { navig
     return { markers, polylines }
   }, [source])
 
-  if (overview.isLoading) return <Loader label="Building Goa link graph…" />
+  if (overview.isLoading) return <Loader label="Building Goa link graphâ€¦" />
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
@@ -164,12 +164,12 @@ export default function LinkAnalysisScreen({ navigation }: { navigation: { navig
 
       <View style={styles.modeRow}>
         <Pressable onPress={() => setView('network')} style={[styles.chip, view === 'network' && styles.chipActive]}>
-          <Network size={13} color={view === 'network' ? '#FFF' : COLORS.textSecondary} />
-          <Text style={[styles.chipText, view === 'network' && { color: '#FFF' }]}>Network</Text>
+          <Network size={13} color={view === 'network' ? COLORS.textInverse : COLORS.textSecondary} />
+          <Text style={[styles.chipText, view === 'network' && { color: COLORS.textInverse }]}>Network</Text>
         </Pressable>
         <Pressable onPress={() => setView('map')} style={[styles.chip, view === 'map' && styles.chipActive]}>
-          <MapIcon size={13} color={view === 'map' ? '#FFF' : COLORS.textSecondary} />
-          <Text style={[styles.chipText, view === 'map' && { color: '#FFF' }]}>Goa Link Map</Text>
+          <MapIcon size={13} color={view === 'map' ? COLORS.textInverse : COLORS.textSecondary} />
+          <Text style={[styles.chipText, view === 'map' && { color: COLORS.textInverse }]}>Goa Link Map</Text>
         </Pressable>
         {focus && (
           <Pressable onPress={() => { setFocus(null); setSelected(null) }} style={styles.chip}>
@@ -214,7 +214,7 @@ export default function LinkAnalysisScreen({ navigation }: { navigation: { navig
               )
             })}
             <SvgText x={12} y={298} fill="#64748B" fontSize="10">
-              Tap a node to inspect · {networks.length} cyber networks · {source?.stats.cases ?? 0} cases
+              Tap a node to inspect Â· {networks.length} cyber networks Â· {source?.stats.cases ?? 0} cases
             </SvgText>
           </Svg>
         </Card>
@@ -231,7 +231,7 @@ export default function LinkAnalysisScreen({ navigation }: { navigation: { navig
           <Text style={styles.selectedTitle}>{selected.label}</Text>
           {selected.type === 'crime' ? (
             <Text style={styles.muted}>
-              {crimeTypeLabel(selected.crime_type ?? '')} · {demoPlace(selected.district)} · Sev {selected.severity}/5
+              {crimeTypeLabel(selected.crime_type ?? '')} Â· {demoPlace(selected.district)} Â· Sev {selected.severity}/5
             </Text>
           ) : (
             <Text style={styles.muted}>Linked to {selected.case_count ?? selected.size ?? 0} cyber cases</Text>
@@ -277,9 +277,9 @@ export default function LinkAnalysisScreen({ navigation }: { navigation: { navig
                 <Badge label={`Score ${net.score}`} color={net.color} />
               </View>
               <Text style={styles.netMeta}>
-                {net.cases.length} cases · {net.identifiers.length} identifiers
+                {net.cases.length} cases Â· {net.identifiers.length} identifiers
               </Text>
-              <Text style={styles.muted}>{net.districts.map(demoPlace).join(' · ') || 'Panaji'}</Text>
+              <Text style={styles.muted}>{net.districts.map(demoPlace).join(' Â· ') || 'Panaji'}</Text>
               <View style={styles.idWrap}>
                 {net.identifiers.slice(0, 4).map((idNode) => (
                   <Pressable
@@ -313,21 +313,21 @@ export default function LinkAnalysisScreen({ navigation }: { navigation: { navig
               <ScrollView style={{ marginVertical: 10 }}>
                 <Text style={styles.muted}>{freezePacket.legal_basis}</Text>
                 <Text style={[styles.selectedTitle, { marginTop: 6 }]}>
-                  {freezePacket.entity.identifier ?? freezePacket.entity.label} · {freezePacket.totals.complaints} complaints
+                  {freezePacket.entity.identifier ?? freezePacket.entity.label} Â· {freezePacket.totals.complaints} complaints
                 </Text>
                 {freezePacket.totals.amount != null && (
                   <Text style={styles.muted}>Estimated exposure: {rupees.format(freezePacket.totals.amount)}</Text>
                 )}
                 <Text style={styles.draftText}>{freezePacket.draft}</Text>
                 <Text style={[styles.muted, { marginTop: 8 }]}>
-                  Districts: {freezePacket.totals.districts.map(demoPlace).join(', ')} · Latest {formatDate(freezePacket.totals.latest, 'dd MMM yyyy')}
+                  Districts: {freezePacket.totals.districts.map(demoPlace).join(', ')} Â· Latest {formatDate(freezePacket.totals.latest, 'dd MMM yyyy')}
                 </Text>
               </ScrollView>
             )}
             {freezePacket && (
               <PrimaryButton
                 title="Share Freeze Packet"
-                icon={<Share2 size={14} color="#FFF" />}
+                icon={<Share2 size={14} color={COLORS.textInverse} />}
                 onPress={() => void Share.share({ message: freezePacket.draft })}
               />
             )}
@@ -339,7 +339,7 @@ export default function LinkAnalysisScreen({ navigation }: { navigation: { navig
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bgPrimary },
+  root: { flex: 1, backgroundColor: COLORS.bgScreen },
   scroll: { padding: 14, gap: 12, paddingBottom: 110 },
   searchRow: { flexDirection: 'row', gap: 8 },
   searchBox: {

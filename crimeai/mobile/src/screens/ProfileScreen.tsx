@@ -37,7 +37,7 @@ export default function ProfileScreen() {
     setConnMsg(null)
     try {
       const h = await authApi.healthCheck(saved)
-      setConnMsg({ ok: true, text: `Connected · API v${h.version}` })
+      setConnMsg({ ok: true, text: `Connected Â· API v${h.version}` })
     } catch (err) {
       setConnMsg({ ok: false, text: getErrorMessage(err) })
     }
@@ -72,7 +72,7 @@ export default function ProfileScreen() {
           style={styles.input}
         />
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <PrimaryButton title="Save & Test" icon={<Wifi size={14} color="#FFF" />} onPress={() => void saveAndTest()} style={{ flex: 1 }} />
+          <PrimaryButton title="Save & Test" icon={<Wifi size={14} color={COLORS.textInverse} />} onPress={() => void saveAndTest()} style={{ flex: 1 }} />
           <PrimaryButton
             title="Auto"
             variant="secondary"
@@ -98,7 +98,7 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bgPrimary },
+  root: { flex: 1, backgroundColor: COLORS.bgScreen },
   scroll: { padding: 14, gap: 14, paddingBottom: 110 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   name: { color: COLORS.textPrimary, fontSize: 18, fontWeight: '700' },

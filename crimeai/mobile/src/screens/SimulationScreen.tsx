@@ -42,7 +42,7 @@ export default function SimulationScreen() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
           {(scenarios.data ?? []).map((s) => (
             <Pressable key={s.id} onPress={() => setScenario(s.id)} style={[styles.chip, scenario === s.id && styles.chipActive]}>
-              <Text style={[styles.chipText, scenario === s.id && { color: '#FFF' }]}>{s.name}</Text>
+              <Text style={[styles.chipText, scenario === s.id && { color: COLORS.textInverse }]}>{s.name}</Text>
             </Pressable>
           ))}
         </ScrollView>
@@ -51,7 +51,7 @@ export default function SimulationScreen() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
           {districts.map((d) => (
             <Pressable key={d.name} onPress={() => setDistrict(d.name)} style={[styles.chip, district === d.name && styles.chipActive]}>
-              <Text style={[styles.chipText, district === d.name && { color: '#FFF' }]}>{demoPlace(d.name)}</Text>
+              <Text style={[styles.chipText, district === d.name && { color: COLORS.textInverse }]}>{demoPlace(d.name)}</Text>
             </Pressable>
           ))}
         </ScrollView>
@@ -61,7 +61,7 @@ export default function SimulationScreen() {
             <Text style={styles.muted}>Add officers:</Text>
             {[5, 10, 15, 25, 40].map((n) => (
               <Pressable key={n} onPress={() => setAddedOfficers(n)} style={[styles.chip, addedOfficers === n && styles.chipActive]}>
-                <Text style={[styles.chipText, addedOfficers === n && { color: '#FFF' }]}>+{n}</Text>
+                <Text style={[styles.chipText, addedOfficers === n && { color: COLORS.textInverse }]}>+{n}</Text>
               </Pressable>
             ))}
           </View>
@@ -71,14 +71,14 @@ export default function SimulationScreen() {
           <Text style={styles.muted}>Trials:</Text>
           {[100, 200, 400].map((n) => (
             <Pressable key={n} onPress={() => setNumSims(n)} style={[styles.chip, numSims === n && styles.chipActive]}>
-              <Text style={[styles.chipText, numSims === n && { color: '#FFF' }]}>{n}</Text>
+              <Text style={[styles.chipText, numSims === n && { color: COLORS.textInverse }]}>{n}</Text>
             </Pressable>
           ))}
         </View>
 
         <PrimaryButton
           title="Run Monte Carlo Simulation"
-          icon={<Play size={14} color="#FFF" />}
+          icon={<Play size={14} color={COLORS.textInverse} />}
           onPress={() => runMutation.mutate()}
           loading={runMutation.isPending}
           disabled={!district}
@@ -97,7 +97,7 @@ export default function SimulationScreen() {
           {Object.keys(result.baseline.by_type).slice(0, 6).map((t) => (
             <View key={t} style={styles.rowBetween}>
               <Text style={styles.body}>{crimeTypeLabel(t)}</Text>
-              <Text style={styles.muted}>{result.baseline.by_type[t]?.toFixed(1)} → {result.projected.by_type[t]?.toFixed(1)}/d</Text>
+              <Text style={styles.muted}>{result.baseline.by_type[t]?.toFixed(1)} â†’ {result.projected.by_type[t]?.toFixed(1)}/d</Text>
             </View>
           ))}
         </Card>
@@ -107,7 +107,7 @@ export default function SimulationScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bgPrimary },
+  root: { flex: 1, backgroundColor: COLORS.bgScreen },
   scroll: { padding: 14, gap: 12, paddingBottom: 110 },
   label: { color: COLORS.textSecondary, fontSize: 11, fontWeight: '600', textTransform: 'uppercase' },
   chip: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: COLORS.borderStrong, backgroundColor: COLORS.bgPrimary },

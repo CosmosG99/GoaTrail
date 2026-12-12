@@ -7,6 +7,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Bell, Grid, Landmark, LayoutDashboard, Map, Network } from 'lucide-react-native'
 import CyberFraudChatbot from '@/components/CyberFraudChatbot'
+import LineWavesBackground from '@/components/LineWavesBackground'
 import { Loader } from '@/components/ui'
 import { useWebSocket } from '@/hooks/useWebSocket'
 import { COLORS } from '@/lib/theme'
@@ -45,7 +46,7 @@ const NAV_THEME = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
-    background: COLORS.bgPrimary,
+    background: COLORS.bgScreen,
     card: COLORS.bgSecondary,
     text: COLORS.textPrimary,
     border: COLORS.borderSubtle,
@@ -63,6 +64,7 @@ function MainTabs() {
       screenOptions={{
         headerStyle: { backgroundColor: COLORS.bgSecondary },
         headerTintColor: COLORS.textPrimary,
+        sceneStyle: { backgroundColor: COLORS.bgScreen },
         tabBarStyle: {
           backgroundColor: COLORS.bgSecondary,
           borderTopColor: COLORS.borderSubtle,
@@ -128,6 +130,7 @@ function AuthenticatedNavigator() {
         screenOptions={{
           headerStyle: { backgroundColor: COLORS.bgSecondary },
           headerTintColor: COLORS.textPrimary,
+          contentStyle: { backgroundColor: COLORS.bgScreen },
         }}
       >
         <AppStack.Screen name="Tabs" component={MainTabs} options={{ headerShown: false }} />
@@ -169,6 +172,7 @@ function RootRouter() {
           screenOptions={{
             headerStyle: { backgroundColor: COLORS.bgSecondary },
             headerTintColor: COLORS.textPrimary,
+            contentStyle: { backgroundColor: COLORS.bgScreen },
           }}
         >
           <AuthStack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
@@ -181,9 +185,21 @@ function RootRouter() {
 
 export default function App() {
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider style={{ flex: 1, backgroundColor: '#000000' }}>
       <QueryClientProvider client={queryClient}>
         <StatusBar style="light" />
+        <LineWavesBackground
+          color1="#ffffff"
+          color2="#d4d4d4"
+          color3="#8a8a8a"
+          speed={0.3}
+          lineCount={72}
+          lineWidth={1.3}
+          highlight={1}
+          warpIntensity={1}
+          rotation={-33}
+          opacity={0.44}
+        />
         <RootRouter />
       </QueryClientProvider>
     </SafeAreaProvider>

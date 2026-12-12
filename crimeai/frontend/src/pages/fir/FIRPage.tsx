@@ -23,6 +23,7 @@ export default function FIRPage() {
   const [firNumber, setFirNumber] = useState('')
   const [rawText, setRawText] = useState('')
   const [incidentDate, setIncidentDate] = useState('')
+  const [victimPhone, setVictimPhone] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [openFir, setOpenFir] = useState<string | null>(null)
   const [analysisResult, setAnalysisResult] = useState<ExtractedEntities | null>(null)
@@ -82,16 +83,21 @@ ${data.statement}` : data.statement
     mutationFn: () => {
       const incident_date = incidentDate ? new Date(incidentDate).toISOString() : undefined
       return file
-        ? firApi.upload(firNumber, file, incident_date)
+        ? firApi.upload(firNumber, file, incident_date, victimPhone.trim() || undefined)
         : firApi.submit({ fir_number: firNumber, raw_text: rawText, incident_date })
     },
     onSuccess: (saved) => {
-      toast.success(`FIR ${saved.fir_number} received. Analysis queued.`)
+      toast.success(
+        file && victimPhone.trim()
+          ? `FIR ${saved.fir_number} received & WhatsApp ping triggered for ${victimPhone.trim()}.`
+          : `FIR ${saved.fir_number} received. Analysis queued.`,
+      )
       setTracked({ id: saved.id, number: saved.fir_number })
       qc.invalidateQueries({ queryKey: ['fir'] })
       setFirNumber('')
       setRawText('')
       setIncidentDate('')
+      setVictimPhone('')
       setFile(null)
     },
     onError: (err) => toast.error(getErrorMessage(err)),
@@ -196,6 +202,19 @@ ${data.statement}` : data.statement
                   onChange={(e) => setFile(e.target.files?.[0] ?? null)}
                 />
               </label>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-text-secondary mb-1.5">
+                Complainant / Victim WhatsApp Number (optional)
+              </label>
+              <input
+                type="tel"
+                className="input"
+                placeholder="e.g. +91 98765 43210 (sends instant Twilio receipt when file uploaded)"
+                value={victimPhone}
+                onChange={(e) => setVictimPhone(e.target.value)}
+              />
             </div>
 
             {gemini.data?.enabled && (

@@ -133,6 +133,13 @@ class Settings(BaseSettings):
     GROQ_MODEL: str = "openai/gpt-oss-20b"
     GROQ_TIMEOUT_SECONDS: float = 30.0
 
+    # Twilio WhatsApp alerts for document uploads and bank transaction freezes.
+    TWILIO_ACCOUNT_SID: str = ""
+    TWILIO_AUTH_TOKEN: str = ""
+    TWILIO_WHATSAPP_FROM: str = "whatsapp:+14155238886"
+    TWILIO_DEFAULT_WHATSAPP_TO: str = ""
+    TWILIO_TIMEOUT_SECONDS: float = 15.0
+
     LOG_LEVEL: str = "INFO"
     LOG_FORMAT: Literal["json", "console"] = "json"
 

@@ -52,7 +52,7 @@ export default function PatrolScreen() {
         color: riskColor(s.risk_score),
         labelNumber: i + 1,
         title: `Stop ${i + 1}: ${cyberDemoText(s.label)}`,
-        subtitle: `Risk ${Math.round(s.risk_score)}/100 · ${s.crime_count} incidents`,
+        subtitle: `Risk ${Math.round(s.risk_score)}/100 Â· ${s.crime_count} incidents`,
       })
     })
     return items
@@ -81,7 +81,7 @@ export default function PatrolScreen() {
               }}
               style={[styles.chip, district === d.name && styles.chipActive]}
             >
-              <Text style={[styles.chipText, district === d.name && { color: '#FFF' }]}>{demoPlace(d.name)}</Text>
+              <Text style={[styles.chipText, district === d.name && { color: COLORS.textInverse }]}>{demoPlace(d.name)}</Text>
             </Pressable>
           ))}
         </ScrollView>
@@ -89,7 +89,7 @@ export default function PatrolScreen() {
         <View style={{ flexDirection: 'row', gap: 6 }}>
           {STRATEGIES.map((s) => (
             <Pressable key={s.value} onPress={() => setStrategy(s.value)} style={[styles.chip, { flex: 1, alignItems: 'center' }, strategy === s.value && styles.chipActive]}>
-              <Text style={[styles.chipText, strategy === s.value && { color: '#FFF' }]}>{s.label}</Text>
+              <Text style={[styles.chipText, strategy === s.value && { color: COLORS.textInverse }]}>{s.label}</Text>
             </Pressable>
           ))}
         </View>
@@ -98,7 +98,7 @@ export default function PatrolScreen() {
           <Text style={styles.muted}>Stops:</Text>
           {[3, 5, 8, 10].map((n) => (
             <Pressable key={n} onPress={() => setCheckpoints(n)} style={[styles.chip, checkpoints === n && styles.chipActive]}>
-              <Text style={[styles.chipText, checkpoints === n && { color: '#FFF' }]}>{n}</Text>
+              <Text style={[styles.chipText, checkpoints === n && { color: COLORS.textInverse }]}>{n}</Text>
             </Pressable>
           ))}
           <Pressable onPress={() => setPatrolType(patrolType === 'vehicle' ? 'foot' : 'vehicle')} style={[styles.chip, { marginLeft: 'auto' }]}>
@@ -108,7 +108,7 @@ export default function PatrolScreen() {
 
         <PrimaryButton
           title="Optimise Goa Patrol Route"
-          icon={<Zap size={14} color="#FFF" />}
+          icon={<Zap size={14} color={COLORS.textInverse} />}
           onPress={() => optimize.mutate()}
           loading={optimize.isPending}
         />
@@ -129,7 +129,7 @@ export default function PatrolScreen() {
         <Card style={{ gap: 6 }}>
           <Text style={styles.title}>{demoPlace(route.district)} Route Summary</Text>
           <Text style={styles.muted}>
-            {route.road ? 'Road network (OSRM)' : 'Straight line'} · {route.total_distance_km.toFixed(1)} km · {Math.round(route.estimated_duration_minutes)} min · {route.checkpoints.length} stops
+            {route.road ? 'Road network (OSRM)' : 'Straight line'} Â· {route.total_distance_km.toFixed(1)} km Â· {Math.round(route.estimated_duration_minutes)} min Â· {route.checkpoints.length} stops
           </Text>
         </Card>
       )}
@@ -138,7 +138,7 @@ export default function PatrolScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bgPrimary },
+  root: { flex: 1, backgroundColor: COLORS.bgScreen },
   scroll: { padding: 14, gap: 12, paddingBottom: 110 },
   chip: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: COLORS.borderStrong, backgroundColor: COLORS.bgPrimary },
   chipActive: { backgroundColor: COLORS.accentBlue, borderColor: COLORS.accentBlue },

@@ -31,7 +31,7 @@ export default function IntegrationsScreen() {
     },
   })
 
-  if (connectors.isLoading) return <Loader label="Loading external connectors…" />
+  if (connectors.isLoading) return <Loader label="Loading external connectorsâ€¦" />
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.scroll}>
@@ -48,7 +48,7 @@ export default function IntegrationsScreen() {
           />
           <PrimaryButton
             title="Import NCRP 1930"
-            icon={<FileUp size={14} color="#FFF" />}
+            icon={<FileUp size={14} color={COLORS.textInverse} />}
             onPress={() => importMutation.mutate('ncrp')}
             loading={importMutation.isPending}
             style={{ flex: 1 }}
@@ -57,7 +57,7 @@ export default function IntegrationsScreen() {
         {importMutation.isError && <Text style={{ color: COLORS.sevHigh, fontSize: 12 }}>{getErrorMessage(importMutation.error)}</Text>}
         {report && (
           <Text style={{ color: COLORS.sevLow, fontSize: 12 }}>
-            {report.kind.toUpperCase()}: received {report.data.received} · created {report.data.created} · skipped {report.data.skipped} · errors {report.data.error_count}
+            {report.kind.toUpperCase()}: received {report.data.received} Â· created {report.data.created} Â· skipped {report.data.skipped} Â· errors {report.data.error_count}
           </Text>
         )}
       </Card>
@@ -78,7 +78,7 @@ export default function IntegrationsScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bgPrimary },
+  root: { flex: 1, backgroundColor: COLORS.bgScreen },
   scroll: { padding: 14, gap: 12, paddingBottom: 110 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { color: COLORS.textPrimary, fontSize: 15, fontWeight: '700' },

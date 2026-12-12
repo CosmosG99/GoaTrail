@@ -43,16 +43,16 @@ export default function AlertsScreen({ navigation }: { navigation: { navigate: (
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         {SEVERITIES.map((sev) => (
           <Pressable key={sev || 'all'} onPress={() => setSeverity(sev)} style={[styles.chip, severity === sev && styles.chipActive]}>
-            <Text style={[styles.chipText, severity === sev && { color: '#FFF' }]}>{sev ? sev.toUpperCase() : 'All'}</Text>
+            <Text style={[styles.chipText, severity === sev && { color: COLORS.textInverse }]}>{sev ? sev.toUpperCase() : 'All'}</Text>
           </Pressable>
         ))}
         <Pressable onPress={() => setShowResolved((v) => !v)} style={[styles.chip, showResolved && styles.chipActive]}>
-          <Text style={[styles.chipText, showResolved && { color: '#FFF' }]}>Include Resolved</Text>
+          <Text style={[styles.chipText, showResolved && { color: COLORS.textInverse }]}>Include Resolved</Text>
         </Pressable>
       </ScrollView>
 
       {isLoading ? (
-        <Loader label="Loading live alerts…" />
+        <Loader label="Loading live alertsâ€¦" />
       ) : (data?.items ?? []).length === 0 ? (
         <EmptyState title="No active alerts" description="All Goa cyber alerts matching this filter are clear." />
       ) : (
@@ -74,7 +74,7 @@ export default function AlertsScreen({ navigation }: { navigation: { navigate: (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                   {(a.cases ?? []).slice(0, 3).map((c) => (
                     <Pressable key={c.id} onPress={() => navigation.navigate('Dossier', { id: c.id })} style={styles.caseChip}>
-                      <Text style={styles.caseText}>{c.case_number ?? c.id.slice(0, 8)} · {demoPlace(c.district)}</Text>
+                      <Text style={styles.caseText}>{c.case_number ?? c.id.slice(0, 8)} Â· {demoPlace(c.district)}</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -97,7 +97,7 @@ export default function AlertsScreen({ navigation }: { navigation: { navigate: (
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bgPrimary },
+  root: { flex: 1, backgroundColor: COLORS.bgScreen },
   scroll: { padding: 14, gap: 12, paddingBottom: 110 },
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: COLORS.borderStrong, backgroundColor: COLORS.bgSecondary },
   chipActive: { backgroundColor: COLORS.accentBlue, borderColor: COLORS.accentBlue },

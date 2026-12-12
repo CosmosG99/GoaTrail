@@ -25,11 +25,11 @@ export default function IntelScreen() {
       <View style={styles.rowBetween}>
         <View style={styles.tabBar}>
           <Pressable onPress={() => setTab('series')} style={[styles.tabBtn, tab === 'series' && styles.tabBtnActive]}>
-            <Text style={[styles.tabText, tab === 'series' && { color: '#FFF' }]}>Fraud Rings</Text>
+            <Text style={[styles.tabText, tab === 'series' && { color: COLORS.textInverse }]}>Fraud Rings</Text>
           </Pressable>
           {isOfficer && (
             <Pressable onPress={() => setTab('custody')} style={[styles.tabBtn, tab === 'custody' && styles.tabBtnActive]}>
-              <Text style={[styles.tabText, tab === 'custody' && { color: '#FFF' }]}>Custody Clocks</Text>
+              <Text style={[styles.tabText, tab === 'custody' && { color: COLORS.textInverse }]}>Custody Clocks</Text>
             </Pressable>
           )}
         </View>
@@ -46,7 +46,7 @@ export default function IntelScreen() {
 
       {tab === 'series' ? (
         series.isLoading ? (
-          <Loader label="Loading Goa fraud rings…" />
+          <Loader label="Loading Goa fraud ringsâ€¦" />
         ) : (
           <View style={{ gap: 10 }}>
             <PrimaryButton
@@ -68,14 +68,14 @@ export default function IntelScreen() {
                   </View>
                   <Text style={styles.mono}>{s.series_id}</Text>
                   <Text style={styles.meta}>
-                    Goa Hubs: {s.districts.map(demoPlace).join(', ') || '—'} · Footprint {s.radius_km.toFixed(1)} km · Cohesion {s.cohesion.toFixed(2)}
+                    Goa Hubs: {s.districts.map(demoPlace).join(', ') || 'â€”'} Â· Footprint {s.radius_km.toFixed(1)} km Â· Cohesion {s.cohesion.toFixed(2)}
                   </Text>
                   <Text style={styles.meta}>
-                    First {formatDate(s.first_seen, 'dd MMM')} · Last {timeAgo(s.last_seen)}
+                    First {formatDate(s.first_seen, 'dd MMM')} Â· Last {timeAgo(s.last_seen)}
                   </Text>
                   {s.next_window && (
                     <Text style={{ color: COLORS.sevMedium, fontSize: 12 }}>
-                      Next window {formatDate(s.next_window.from, 'dd MMM')} – {formatDate(s.next_window.to, 'dd MMM')} near{' '}
+                      Next window {formatDate(s.next_window.from, 'dd MMM')} â€“ {formatDate(s.next_window.to, 'dd MMM')} near{' '}
                       {demoPoint(s.centroid.lat, s.centroid.lng).map((v) => v.toFixed(4)).join(', ')}
                     </Text>
                   )}
@@ -85,12 +85,12 @@ export default function IntelScreen() {
           </View>
         )
       ) : custody.isLoading ? (
-        <Loader label="Loading BNSS custody deadlines…" />
+        <Loader label="Loading BNSS custody deadlinesâ€¦" />
       ) : (
         <View style={{ gap: 10 }}>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Card style={{ flex: 1 }}><Text style={styles.meta}>Open</Text><Text style={styles.big}>{custody.data?.total ?? 0}</Text></Card>
-            <Card style={{ flex: 1 }}><Text style={styles.meta}>Due ≤15d</Text><Text style={[styles.big, { color: COLORS.sevMedium }]}>{custody.data?.due_soon ?? 0}</Text></Card>
+            <Card style={{ flex: 1 }}><Text style={styles.meta}>Due â‰¤15d</Text><Text style={[styles.big, { color: COLORS.sevMedium }]}>{custody.data?.due_soon ?? 0}</Text></Card>
             <Card style={{ flex: 1 }}><Text style={styles.meta}>Overdue</Text><Text style={[styles.big, { color: COLORS.sevHigh }]}>{custody.data?.overdue ?? 0}</Text></Card>
           </View>
           {(custody.data?.items ?? []).map((c) => (
@@ -103,7 +103,7 @@ export default function IntelScreen() {
                 />
               </View>
               <Text style={styles.meta}>
-                {crimeTypeLabel(c.crime_type)} · {demoPlace(c.district)} · {c.limit_days}-day BNSS limit · Due {formatDate(c.deadline, 'dd MMM yyyy')}
+                {crimeTypeLabel(c.crime_type)} Â· {demoPlace(c.district)} Â· {c.limit_days}-day BNSS limit Â· Due {formatDate(c.deadline, 'dd MMM yyyy')}
               </Text>
             </Card>
           ))}
@@ -114,7 +114,7 @@ export default function IntelScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bgPrimary },
+  root: { flex: 1, backgroundColor: COLORS.bgScreen },
   scroll: { padding: 14, gap: 12, paddingBottom: 110 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   tabBar: { flexDirection: 'row', backgroundColor: COLORS.bgSecondary, borderRadius: 10, padding: 3, gap: 4 },

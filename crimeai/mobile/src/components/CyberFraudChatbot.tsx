@@ -70,7 +70,7 @@ export default function CyberFraudChatbot() {
   return (
     <>
       <Pressable onPress={() => setOpen(true)} style={styles.fab} accessibilityLabel="Open Cyber Fraud AI">
-        <ShieldAlert size={16} color="#FFFFFF" />
+        <ShieldAlert size={16} color={COLORS.textInverse} />
         <Text style={styles.fabText}>Cyber AI</Text>
       </Pressable>
 
@@ -110,7 +110,7 @@ export default function CyberFraudChatbot() {
                         : styles.botBubble,
                   ]}
                 >
-                  <Text style={styles.bubbleText}>{m.content}</Text>
+                  <Text style={[styles.bubbleText, m.role === 'user' && { color: COLORS.textInverse }]}>{m.content}</Text>
                 </View>
               ))}
               {chatMutation.isPending && (
@@ -147,7 +147,7 @@ export default function CyberFraudChatbot() {
                 disabled={chatMutation.isPending || input.trim().length < 2}
                 style={[styles.sendBtn, (chatMutation.isPending || input.trim().length < 2) && { opacity: 0.45 }]}
               >
-                <Send size={16} color="#FFFFFF" />
+                <Send size={16} color={COLORS.textInverse} />
               </Pressable>
             </View>
           </View>
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },
   },
-  fabText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  fabText: { color: COLORS.textInverse, fontSize: 12, fontWeight: '700' },
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.65)',

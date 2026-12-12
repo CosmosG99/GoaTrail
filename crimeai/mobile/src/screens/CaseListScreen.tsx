@@ -34,24 +34,24 @@ export default function CaseListScreen({ navigation }: { navigation: { navigate:
       <TextInput
         value={search}
         onChangeText={setSearch}
-        placeholder="Filter by case #, Goa hub, or fraud type…"
+        placeholder="Filter by case #, Goa hub, or fraud typeâ€¦"
         placeholderTextColor={COLORS.textMuted}
         style={styles.input}
       />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         <Pressable onPress={() => { setTypeFilter(''); setOffset(0) }} style={[styles.chip, !typeFilter && styles.chipActive]}>
-          <Text style={[styles.chipText, !typeFilter && { color: '#FFF' }]}>All</Text>
+          <Text style={[styles.chipText, !typeFilter && { color: COLORS.textInverse }]}>All</Text>
         </Pressable>
         {CRIME_TYPES.map((t) => (
           <Pressable key={t} onPress={() => { setTypeFilter(t); setOffset(0) }} style={[styles.chip, typeFilter === t && styles.chipActive]}>
-            <Text style={[styles.chipText, typeFilter === t && { color: '#FFF' }]}>{crimeTypeLabel(t)}</Text>
+            <Text style={[styles.chipText, typeFilter === t && { color: COLORS.textInverse }]}>{crimeTypeLabel(t)}</Text>
           </Pressable>
         ))}
       </ScrollView>
 
       {isLoading ? (
-        <Loader label="Loading cyber cases…" />
+        <Loader label="Loading cyber casesâ€¦" />
       ) : filtered.length === 0 ? (
         <EmptyState title="No cases found" description="Try clearing the filter." />
       ) : (
@@ -68,7 +68,7 @@ export default function CaseListScreen({ navigation }: { navigation: { navigate:
                 </View>
                 <Text style={styles.type}>{crimeTypeLabel(c.crime_type)}</Text>
                 <Text style={styles.meta}>
-                  {demoPlace(c.district)} · {formatDate(c.occurred_at, 'dd MMM yyyy')} · {c.status.replace(/_/g, ' ')}
+                  {demoPlace(c.district)} Â· {formatDate(c.occurred_at, 'dd MMM yyyy')} Â· {c.status.replace(/_/g, ' ')}
                 </Text>
               </Card>
             </Pressable>
@@ -86,7 +86,7 @@ export default function CaseListScreen({ navigation }: { navigation: { navigate:
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bgPrimary },
+  root: { flex: 1, backgroundColor: COLORS.bgScreen },
   scroll: { padding: 14, gap: 12, paddingBottom: 110 },
   input: {
     backgroundColor: COLORS.bgSecondary,

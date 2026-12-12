@@ -1,28 +1,28 @@
 :root {
-  --glass-card: rgb(255 255 255 / 0.65);
-  --glass-chrome: rgb(250 250 250 / 0.82);
-  --glass-input: rgb(255 255 255 / 0.72);
-  --glass-hover: rgb(255 255 255 / 0.95);
-  --glass-border: rgb(9 9 9 / 0.15);
-  --glass-rim: rgb(255 255 255 / 0.85);
-  --glass-shadow: rgb(9 9 9 / 0.08);
-  --glass-cta: #141414;
-  --glass-cta-ink: #fff;
-  --glass-nav-chip: rgb(18 18 18 / 0.065);
-  --glass-panel: rgb(250 250 250 / 0.87);
+  --glass-card: rgb(255 255 255 / 0.78);
+  --glass-chrome: rgb(255 255 255 / 0.86);
+  --glass-input: rgb(255 255 255 / 0.85);
+  --glass-hover: rgb(245 245 245 / 0.95);
+  --glass-border: rgb(0 0 0 / 0.12);
+  --glass-rim: rgb(255 255 255 / 0.9);
+  --glass-shadow: rgb(0 0 0 / 0.06);
+  --glass-cta: #0a0a0a;
+  --glass-cta-ink: #ffffff;
+  --glass-nav-chip: rgb(0 0 0 / 0.06);
+  --glass-panel: rgb(255 255 255 / 0.9);
 }
 :root.dark {
-  --glass-card: rgb(255 255 255 / 0.06);
-  --glass-chrome: rgb(17 17 17 / 0.82);
-  --glass-input: rgb(255 255 255 / 0.06);
-  --glass-hover: rgb(255 255 255 / 0.15);
-  --glass-border: rgb(255 255 255 / 0.15);
-  --glass-rim: rgb(255 255 255 / 0.08);
-  --glass-shadow: rgb(0 0 0 / 0.3);
-  --glass-cta: #fff;
-  --glass-cta-ink: #141414;
-  --glass-nav-chip: rgb(255 255 255 / 0.09);
-  --glass-panel: rgb(27 27 27 / 0.86);
+  --glass-card: rgb(10 10 10 / 0.72);
+  --glass-chrome: rgb(0 0 0 / 0.82);
+  --glass-input: rgb(14 14 14 / 0.76);
+  --glass-hover: rgb(255 255 255 / 0.12);
+  --glass-border: rgb(255 255 255 / 0.14);
+  --glass-rim: rgb(255 255 255 / 0.06);
+  --glass-shadow: rgb(0 0 0 / 0.45);
+  --glass-cta: #ffffff;
+  --glass-cta-ink: #000000;
+  --glass-nav-chip: rgb(255 255 255 / 0.08);
+  --glass-panel: rgb(12 12 12 / 0.88);
 }
 
 .card, .card-elevated, .auth-card, .table-wrapper {
@@ -43,23 +43,18 @@
   box-shadow: inset 0 1px 0 var(--glass-rim), 0 14px 30px -15px var(--glass-shadow);
 }
 .portal-backdrop {
-  background:
-    radial-gradient(ellipse 46% 83% at 73% -13%, rgb(var(--text-primary) / 0.18), transparent 90%),
-    radial-gradient(ellipse 46% 62% at 12% 78%, rgb(var(--text-primary) / 0.19), transparent 88%),
-    rgb(var(--bg-primary));
+  background: rgb(var(--bg-primary));
 }
 .dark .portal-backdrop {
-  background:
-    radial-gradient(ellipse at 18% 0%, rgb(var(--text-primary) / 0.07), transparent 55%),
-    rgb(var(--bg-primary));
+  background: rgb(var(--bg-primary));
 }
 .portal-backdrop::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: rgb(var(--bg-primary) / 0.35);
+  background: rgb(var(--bg-primary) / 0.25);
 }
-.dark .portal-backdrop::after { background: rgb(var(--bg-primary) / 0.76); }
+.dark .portal-backdrop::after { background: rgb(var(--bg-primary) / 0.45); }
 .glass-dropzone {
   background: var(--glass-input);
   border-color: rgb(var(--border-strong));

@@ -50,7 +50,7 @@ export default function DashboardScreen() {
       .slice(0, 9)
   }, [riskMap.data])
 
-  if (stats.isLoading) return <Loader label="Loading GoaTrail intelligence…" />
+  if (stats.isLoading) return <Loader label="Loading GoaTrail intelligenceâ€¦" />
 
   return (
     <ScrollView
@@ -61,7 +61,7 @@ export default function DashboardScreen() {
       <View style={styles.liveRow}>
         <View style={[styles.dot, { backgroundColor: wsConnected ? COLORS.sevLow : COLORS.sevMedium }]} />
         <Text style={styles.liveText}>
-          {wsConnected ? 'Goa Live Alert Stream Active' : 'Connecting to Live Stream…'}
+          {wsConnected ? 'Goa Live Alert Stream Active' : 'Connecting to Live Streamâ€¦'}
         </Text>
       </View>
 
@@ -71,7 +71,7 @@ export default function DashboardScreen() {
         <StatCard label="Unread Alerts" value={alerts.data?.unread_count ?? 0} color={COLORS.accentBlue} />
         <StatCard
           label="Peak Hour"
-          value={stats.data?.most_active_hour == null ? '—' : `${stats.data.most_active_hour}:00`}
+          value={stats.data?.most_active_hour == null ? 'â€”' : `${stats.data.most_active_hour}:00`}
           color={COLORS.accentPurple}
         />
       </View>
@@ -116,7 +116,7 @@ export default function DashboardScreen() {
 
       {/* Goa Hub Risk Index */}
       <Card>
-        <SectionTitle title="Goa Hub Risk Index" subtitle="0–100 harm & recency weighted" />
+        <SectionTitle title="Goa Hub Risk Index" subtitle="0â€“100 harm & recency weighted" />
         {riskDistricts.length === 0 ? (
           <Text style={styles.muted}>No risk scores available yet.</Text>
         ) : (
@@ -142,7 +142,7 @@ export default function DashboardScreen() {
 
       {/* 24h Shift Forecast */}
       <Card>
-        <SectionTitle title="Shift Forecast — Next 24 Hours" subtitle="Predicted risk per Goa hub" />
+        <SectionTitle title="Shift Forecast â€” Next 24 Hours" subtitle="Predicted risk per Goa hub" />
         {(forecast.data?.data ?? []).length === 0 ? (
           <Text style={styles.muted}>No shift forecast ready.</Text>
         ) : (
@@ -191,7 +191,7 @@ export default function DashboardScreen() {
         <Card>
           <SectionTitle
             title="FIR Languages"
-            subtitle={`${languages.data.supported.length - 1} Indian languages · ${languages.data.embedding_model}`}
+            subtitle={`${languages.data.supported.length - 1} Indian languages Â· ${languages.data.embedding_model}`}
           />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {languages.data.counts.slice(0, 10).map((l) => (
@@ -207,7 +207,7 @@ export default function DashboardScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bgPrimary },
+  root: { flex: 1, backgroundColor: COLORS.bgScreen },
   scroll: { padding: 14, gap: 14, paddingBottom: 110 },
   liveRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dot: { width: 8, height: 8, borderRadius: 4 },

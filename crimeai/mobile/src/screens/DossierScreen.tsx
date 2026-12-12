@@ -18,7 +18,7 @@ export default function DossierScreen() {
     queryFn: () => insightApi.dossier(id),
   })
 
-  if (isLoading) return <Loader label="Assembling Goa case dossier…" />
+  if (isLoading) return <Loader label="Assembling Goa case dossierâ€¦" />
   if (isError || !data) {
     return (
       <View style={styles.root}>
@@ -39,7 +39,7 @@ export default function DossierScreen() {
         </View>
         <Text style={styles.title}>{crimeTypeLabel(c.crime_type)}</Text>
         <Text style={styles.meta}>
-          {demoPlace(c.district)} · {demoPlace(c.city)} · {formatDate(c.occurred_at, 'dd MMM yyyy, HH:mm')}
+          {demoPlace(c.district)} Â· {demoPlace(c.city)} Â· {formatDate(c.occurred_at, 'dd MMM yyyy, HH:mm')}
         </Text>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
           <PrimaryButton title="Swarm Futures" variant="secondary" onPress={() => navigation.navigate('Swarm', { id: c.id })} style={{ flex: 1 }} />
@@ -58,10 +58,10 @@ export default function DossierScreen() {
       {data.custody && (
         <Card style={{ borderColor: COLORS.sevMedium }}>
           <Text style={{ color: COLORS.sevMedium, fontSize: 12, fontWeight: '700' }}>
-            BNSS s.187(3) CUSTODY CLOCK · {data.custody.days_remaining} DAYS LEFT
+            BNSS s.187(3) CUSTODY CLOCK Â· {data.custody.days_remaining} DAYS LEFT
           </Text>
           <Text style={styles.meta}>
-            {data.custody.limit_days}-day limit · Due {formatDate(data.custody.deadline, 'dd MMM yyyy')}
+            {data.custody.limit_days}-day limit Â· Due {formatDate(data.custody.deadline, 'dd MMM yyyy')}
           </Text>
         </Card>
       )}
@@ -69,7 +69,7 @@ export default function DossierScreen() {
       <Card style={{ gap: 6 }}>
         <SectionTitle
           title="FIR Narrative"
-          subtitle={`${data.narrative.language.name} · ${data.narrative.language.script}${data.narrative.redacted ? ' · PII redacted' : ''}`}
+          subtitle={`${data.narrative.language.name} Â· ${data.narrative.language.script}${data.narrative.redacted ? ' Â· PII redacted' : ''}`}
         />
         <Text style={styles.body}>{cyberDemoText(data.narrative.text || 'No narrative recorded.')}</Text>
       </Card>
@@ -80,7 +80,7 @@ export default function DossierScreen() {
           {data.legal.mapped.map((m, i) => (
             <View key={i} style={styles.rowBorder}>
               <Text style={styles.mono}>
-                {m.ipc ? `IPC ${m.ipc}` : '—'} → {m.bns ? `BNS ${m.bns}` : 'no equivalent'}
+                {m.ipc ? `IPC ${m.ipc}` : 'â€”'} â†’ {m.bns ? `BNS ${m.bns}` : 'no equivalent'}
               </Text>
               <Text style={styles.meta}>{m.offence ?? m.note}</Text>
             </View>
@@ -97,7 +97,7 @@ export default function DossierScreen() {
                 <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: NODE_COLORS[e.type] ?? '#94a3b8' }} />
                 <Text style={styles.body}>{e.label}</Text>
               </View>
-              <Text style={styles.meta}>{NODE_LABELS[e.type] ?? e.type} · {e.case_count ?? 1} cases</Text>
+              <Text style={styles.meta}>{NODE_LABELS[e.type] ?? e.type} Â· {e.case_count ?? 1} cases</Text>
             </View>
           ))}
         </Card>
@@ -109,10 +109,10 @@ export default function DossierScreen() {
           {data.similar_cases.map((s) => (
             <Pressable key={s.id} onPress={() => navigation.navigate('Dossier', { id: s.id })} style={styles.rowBorder}>
               <View style={styles.rowBetween}>
-                <Text style={styles.caseNo}>{s.case_number ?? s.id.slice(0, 8)} · {crimeTypeLabel(s.crime_type)}</Text>
+                <Text style={styles.caseNo}>{s.case_number ?? s.id.slice(0, 8)} Â· {crimeTypeLabel(s.crime_type)}</Text>
                 <Badge label={`${Math.round(s.similarity * 100)}%`} color={COLORS.accentBlue} />
               </View>
-              <Text style={styles.meta}>{demoPlace(s.district)} · {cyberDemoText(s.description)}</Text>
+              <Text style={styles.meta}>{demoPlace(s.district)} Â· {cyberDemoText(s.description)}</Text>
             </Pressable>
           ))}
         </Card>
@@ -122,7 +122,7 @@ export default function DossierScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bgPrimary },
+  root: { flex: 1, backgroundColor: COLORS.bgScreen },
   scroll: { padding: 14, gap: 12, paddingBottom: 110 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   caseNo: { color: COLORS.accentBlue, fontSize: 12, fontWeight: '700' },

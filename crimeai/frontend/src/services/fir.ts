@@ -1,11 +1,38 @@
 import { api } from './api'
 import type { FIRReport, GeminiBrief, LinkCheck } from '@/types'
 
+export interface WhatsAppDelivery {
+  sent: boolean
+  status: string
+  to: string | null
+  sid: string | null
+  detail: string
+}
+
 export const firApi = {
-  evidence: () => api.get<{ id: string; filename?: string; category?: string; reference?: string | null; note?: string | null; ocr_status: string; indexed_tokens?: number | null }[]>('/fir/evidence').then((r) => r.data),
+  evidence: () =>
+    api
+      .get<
+        {
+          id: string
+          filename?: string
+          category?: string
+          reference?: string | null
+          note?: string | null
+          victim_phone?: string | null
+          freeze_status?: string
+          frozen_amount?: number | null
+          frozen_at?: string | null
+          bank_name?: string | null
+          ocr_status: string
+          indexed_tokens?: number | null
+        }[]
+      >('/fir/evidence')
+      .then((r) => r.data),
   evidenceBanks: () => api.get<{ id: string; name: string }[]>('/fir/evidence/banks').then((r) => r.data),
   searchEvidence: (q: string) => api.get<{ id: string; filename: string; reference: string | null; position: number; tokens: number; content: string }[]>('/fir/evidence/search', { params: { q } }).then((r) => r.data),
-  uploadEvidence: (data: FormData) => api.post<{ id: string }>('/fir/evidence', data, { headers: { 'Content-Type': 'multipart/form-data' } }).then((r) => r.data),
+  uploadEvidence: (data: FormData) =>
+    api.post<{ id: string; ocr_status: string; whatsapp?: WhatsAppDelivery }>('/fir/evidence', data, { headers: { 'Content-Type': 'multipart/form-data' } }).then((r) => r.data),
   evidenceDocument: (id: string) => api.get<Blob>(`/fir/evidence/${id}/document`, { responseType: 'blob' }).then((r) => r.data),
   list: (params?: Record<string, unknown>) =>
     api.get<{ items: FIRReport[]; total: number }>('/fir/', { params }).then((r) => r.data),
@@ -16,11 +43,12 @@ export const firApi = {
   submit: (payload: { fir_number: string; raw_text: string; crime_id?: string; incident_date?: string }) =>
     api.post<FIRReport>('/fir/', payload).then((r) => r.data),
 
-  upload: (fir_number: string, file: File, incident_date?: string) => {
+  upload: (fir_number: string, file: File, incident_date?: string, victim_phone?: string) => {
     const form = new FormData()
     form.append('fir_number', fir_number)
     form.append('file', file)
     if (incident_date) form.append('incident_date', incident_date)
+    if (victim_phone) form.append('victim_phone', victim_phone)
     return api
       .post<FIRReport>('/fir/upload', form, { headers: { 'Content-Type': 'multipart/form-data' } })
       .then((r) => r.data)

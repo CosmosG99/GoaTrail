@@ -47,7 +47,7 @@ export default function AdminScreen() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         {(['requests', 'users', 'audit', 'ml', 'system'] as AdminTab[]).map((t) => (
           <Pressable key={t} onPress={() => setTab(t)} style={[styles.chip, tab === t && styles.chipActive]}>
-            <Text style={[styles.chipText, tab === t && { color: '#FFF' }]}>{t.toUpperCase()}</Text>
+            <Text style={[styles.chipText, tab === t && { color: COLORS.textInverse }]}>{t.toUpperCase()}</Text>
           </Pressable>
         ))}
       </ScrollView>
@@ -59,7 +59,7 @@ export default function AdminScreen() {
           (requests.data?.items ?? []).map((u) => (
             <Card key={u.id} style={{ gap: 6 }}>
               <Text style={styles.title}>{u.full_name}</Text>
-              <Text style={styles.muted}>{u.email} · requested {u.requested_role ?? u.role}</Text>
+              <Text style={styles.muted}>{u.email} Â· requested {u.requested_role ?? u.role}</Text>
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <PrimaryButton title="Approve" onPress={() => approve.mutate(u.id)} style={{ flex: 1, minHeight: 34, paddingVertical: 6 }} />
                 <PrimaryButton title="Reject" variant="danger" onPress={() => reject.mutate(u.id)} style={{ flex: 1, minHeight: 34, paddingVertical: 6 }} />
@@ -76,7 +76,7 @@ export default function AdminScreen() {
               <Text style={styles.title}>{u.full_name}</Text>
               <Badge label={u.is_active ? 'Active' : 'Suspended'} color={u.is_active ? COLORS.sevLow : COLORS.sevHigh} />
             </View>
-            <Text style={styles.muted}>{u.email} · {roleLabel(u.role)}</Text>
+            <Text style={styles.muted}>{u.email} Â· {roleLabel(u.role)}</Text>
             <PrimaryButton
               title={u.is_active ? 'Suspend' : 'Reactivate'}
               variant={u.is_active ? 'danger' : 'secondary'}
@@ -104,7 +104,7 @@ export default function AdminScreen() {
           <Text style={styles.title}>ML Models &amp; Jobs</Text>
           {modelCard.data?.hotspot_model?.evaluation && (
             <Text style={styles.muted}>
-              Hotspot v{modelCard.data.hotspot_model.version} · ROC-AUC{' '}
+              Hotspot v{modelCard.data.hotspot_model.version} Â· ROC-AUC{' '}
               {modelCard.data.hotspot_model.evaluation.roc_auc?.toFixed(3)} vs baseline{' '}
               {modelCard.data.hotspot_model.evaluation.baseline_roc_auc?.toFixed(3)}
             </Text>
@@ -120,9 +120,9 @@ export default function AdminScreen() {
       {tab === 'system' && (
         sys.isLoading ? <Loader /> : sys.data && (
           <Card style={{ gap: 6 }}>
-            <Text style={styles.title}>System v{sys.data.version} · {Math.round(sys.data.uptime_seconds / 60)}m uptime</Text>
+            <Text style={styles.title}>System v{sys.data.version} Â· {Math.round(sys.data.uptime_seconds / 60)}m uptime</Text>
             <Text style={styles.muted}>Workers: {sys.data.workers.join(', ') || 'none'}</Text>
-            <Text style={styles.muted}>Cases: {sys.data.data.cases} · Embedded: {sys.data.data.embedded_cases} · FIRs: {sys.data.data.firs}</Text>
+            <Text style={styles.muted}>Cases: {sys.data.data.cases} Â· Embedded: {sys.data.data.embedded_cases} Â· FIRs: {sys.data.data.firs}</Text>
             <Text style={styles.muted}>Embedding model: {sys.data.nlp.embedding_model}</Text>
           </Card>
         )
@@ -132,7 +132,7 @@ export default function AdminScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bgPrimary },
+  root: { flex: 1, backgroundColor: COLORS.bgScreen },
   scroll: { padding: 14, gap: 12, paddingBottom: 110 },
   statRow: { flexDirection: 'row', gap: 8 },
   stat: { flex: 1, alignItems: 'center' },

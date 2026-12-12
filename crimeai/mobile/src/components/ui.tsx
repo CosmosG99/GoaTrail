@@ -63,6 +63,7 @@ export function PrimaryButton({
       : variant === 'danger'
         ? '#B91C1C'
         : COLORS.bgElevated
+  const fg = variant === 'primary' ? COLORS.textInverse : COLORS.textPrimary
   return (
     <Pressable
       onPress={onPress}
@@ -74,8 +75,8 @@ export function PrimaryButton({
         style,
       ]}
     >
-      {loading ? <ActivityIndicator size="small" color="#FFF" /> : icon}
-      <Text style={styles.buttonText}>{title}</Text>
+      {loading ? <ActivityIndicator size="small" color={fg} /> : icon}
+      <Text style={[styles.buttonText, { color: fg }]}>{title}</Text>
     </Pressable>
   )
 }
@@ -166,7 +167,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: COLORS.textInverse,
     fontSize: 13,
     fontWeight: '600',
   },

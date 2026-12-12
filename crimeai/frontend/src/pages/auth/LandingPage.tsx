@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { ShieldAlert } from 'lucide-react'
 import { useReducedMotion } from 'motion/react'
 import { useLocation } from 'react-router-dom'
-import { GradientWaves } from '@/components/glass/GradientWaves'
+import LineWaves from '@/components/glass/LineWaves'
 import PortalButton from '@/components/glass/PortalButton'
 import { LiveOrb } from '@/components/ui/live-orb'
 import { useUIStore } from '@/store/ui'
@@ -35,12 +35,20 @@ export default function LandingPage() {
   return (
     <main className="landing-surface relative isolate flex-1">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
-        <GradientWaves
-          horizonColor={dark ? '#858585' : '#b5b5b5'} waveColor={dark ? '#242424' : '#676767'}
-          crestColor={dark ? '#b0b0b0' : '#4d4d4d'}
-          lightMode={!dark} speed={0.24} amplitude={2.3} relief={1} lightAngle={120}
-          brightness={dark ? 0.9 : 1.12} opacity={dark ? 0.66 : 0.86}
-          quality="low" intro={dark} mouseInteraction={false}
+        <LineWaves
+          color1="#ffffff"
+          color2="#d4d4d4"
+          color3="#8a8a8a"
+          speed={0.28}
+          lineCount={72}
+          lineWidth={1.25}
+          glow={0.45}
+          highlight={1}
+          warpIntensity={1}
+          rotation={-33}
+          enableMouseInteraction={true}
+          lightMode={!dark}
+          opacity={dark ? 0.6 : 0.45}
         />
         <div className="landing-wash absolute inset-0" />
       </div>

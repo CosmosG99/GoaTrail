@@ -52,7 +52,7 @@ export default function CyberMapScreen({ navigation }: { navigation: { navigate:
         lng,
         color,
         title: label,
-        subtitle: `${demoPlace(c.district)} · Sev ${c.severity}/5 · ${c.case_number ?? ''}`,
+        subtitle: `${demoPlace(c.district)} Â· Sev ${c.severity}/5 Â· ${c.case_number ?? ''}`,
       }
     })
   }, [crimes.data, showMarkers])
@@ -66,7 +66,7 @@ export default function CyberMapScreen({ navigation }: { navigation: { navigate:
         lng,
         radiusMeters: Math.max(450, cl.size * 120),
         color: COLORS.accentBlue,
-        title: `Cluster ${cl.cluster_id} · ${cl.size} cases · ${crimeTypeLabel(cl.dominant_crime_type)}`,
+        title: `Cluster ${cl.cluster_id} Â· ${cl.size} cases Â· ${crimeTypeLabel(cl.dominant_crime_type)}`,
       }
     })
   }, [clusters.data, showClusters])
@@ -91,25 +91,25 @@ export default function CyberMapScreen({ navigation }: { navigation: { navigate:
           { label: 'Clusters', active: showClusters, toggle: () => setShowClusters((v) => !v) },
         ].map((l) => (
           <Pressable key={l.label} onPress={l.toggle} style={[styles.chip, l.active && styles.chipActive]}>
-            <Layers size={12} color={l.active ? '#FFF' : COLORS.textSecondary} />
-            <Text style={[styles.chipText, l.active && { color: '#FFF' }]}>{l.label}</Text>
+            <Layers size={12} color={l.active ? COLORS.textInverse : COLORS.textSecondary} />
+            <Text style={[styles.chipText, l.active && { color: COLORS.textInverse }]}>{l.label}</Text>
           </Pressable>
         ))}
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         <Pressable onPress={() => setSelectedType('')} style={[styles.chip, !selectedType && styles.chipActive]}>
-          <Text style={[styles.chipText, !selectedType && { color: '#FFF' }]}>All Cyber Frauds</Text>
+          <Text style={[styles.chipText, !selectedType && { color: COLORS.textInverse }]}>All Cyber Frauds</Text>
         </Pressable>
         {CRIME_TYPES.map((t) => (
           <Pressable key={t} onPress={() => setSelectedType(t)} style={[styles.chip, selectedType === t && styles.chipActive]}>
-            <Text style={[styles.chipText, selectedType === t && { color: '#FFF' }]}>{crimeTypeLabel(t)}</Text>
+            <Text style={[styles.chipText, selectedType === t && { color: COLORS.textInverse }]}>{crimeTypeLabel(t)}</Text>
           </Pressable>
         ))}
       </ScrollView>
 
       {crimes.isLoading ? (
-        <Loader label="Loading Goa map…" />
+        <Loader label="Loading Goa mapâ€¦" />
       ) : (
         <GoaLeafletMap
           height={390}
@@ -138,7 +138,7 @@ export default function CyberMapScreen({ navigation }: { navigation: { navigate:
             </Pressable>
           </View>
           {nearby.isLoading ? (
-            <Text style={styles.hint}>Searching nearby…</Text>
+            <Text style={styles.hint}>Searching nearbyâ€¦</Text>
           ) : (nearby.data ?? []).length === 0 ? (
             <Text style={styles.hint}>No cases within 1.5 km of this Goa point.</Text>
           ) : (
@@ -146,7 +146,7 @@ export default function CyberMapScreen({ navigation }: { navigation: { navigate:
               {(nearby.data ?? []).map((c) => (
                 <Pressable key={c.id} onPress={() => navigation.navigate('Dossier', { id: c.id })} style={styles.nearbyRow}>
                   <Text style={styles.nearbyType}>{crimeTypeLabel(c.crime_type)}</Text>
-                  <Text style={styles.hint}>{demoPlace(c.district)} · Sev {c.severity}/5 · {c.case_number ?? c.id.slice(0, 8)}</Text>
+                  <Text style={styles.hint}>{demoPlace(c.district)} Â· Sev {c.severity}/5 Â· {c.case_number ?? c.id.slice(0, 8)}</Text>
                 </Pressable>
               ))}
             </View>
@@ -158,7 +158,7 @@ export default function CyberMapScreen({ navigation }: { navigation: { navigate:
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bgPrimary },
+  root: { flex: 1, backgroundColor: COLORS.bgScreen },
   scroll: { padding: 14, gap: 12, paddingBottom: 110 },
   topActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   countText: { color: COLORS.textPrimary, fontSize: 14, fontWeight: '700' },

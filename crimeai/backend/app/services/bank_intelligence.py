@@ -2,7 +2,7 @@
 from collections import defaultdict
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import select, text as sql
 
 from app.models.crime import Crime
 from app.models.entity import Entity, EntityMention
@@ -40,6 +40,11 @@ async def bank_summaries(db):
         if name:
             by_case[row.id].add(name)
         cases[row.id] = row
+    freeze_rows = (await db.execute(
+        sql("SELECT crime_id, bank_name, status, frozen_amount, victim_phone, frozen_at, twilio_status FROM bank_freezes WHERE crime_id IS NOT NULL")
+    )).mappings().all()
+    freezes_by_crime = {str(r["crime_id"]): r for r in freeze_rows}
+
     groups = defaultdict(list)
     now = datetime.now(UTC)
     for case_id, row in cases.items():
@@ -49,10 +54,16 @@ async def bank_summaries(db):
         band = ("Unknown" if amount is None else "Above ₹5 lakh" if amount > LIMIT
                 else "Exactly ₹5 lakh" if amount == LIMIT else "Below ₹5 lakh")
         age_hours = max(0, (now - row.occurred_at).total_seconds() / 3600)
+        freeze = freezes_by_crime.get(str(case_id))
         for name in by_case[case_id] or {"Unknown bank"}:
             groups[name].append({"id": str(case_id), "reference": row.case_number or str(case_id)[:8],
                                  "amount": amount, "band": band, "age_hours": age_hours,
-                                 "severity": row.severity, "at": row.occurred_at.isoformat()})
+                                 "severity": row.severity, "at": row.occurred_at.isoformat(),
+                                 "frozen": bool(freeze and freeze["status"] == "frozen"),
+                                 "frozen_at": freeze["frozen_at"].isoformat() if freeze and freeze["frozen_at"] else None,
+                                 "frozen_amount": freeze["frozen_amount"] if freeze else None,
+                                 "victim_phone": freeze["victim_phone"] if freeze else None,
+                                 "twilio_status": freeze["twilio_status"] if freeze else None})
     results = []
     for name, reports in groups.items():
         recent = sum(report["age_hours"] <= 168 for report in reports)

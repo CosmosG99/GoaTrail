@@ -110,7 +110,7 @@ export default function CyberFraudChatbot() {
                 className={cn(
                   'max-w-[88%] rounded-lg px-3 py-2 text-xs leading-relaxed whitespace-pre-wrap',
                   m.role === 'user'
-                    ? 'ml-auto bg-accent-blue text-white'
+                    ? 'ml-auto bg-text-primary text-text-inverse'
                     : m.refused
                       ? 'border border-severity-medium/40 bg-severity-medium/10 text-text-primary'
                       : 'border border-border-subtle bg-bg-elevated text-text-primary',

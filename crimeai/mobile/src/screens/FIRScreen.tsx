@@ -111,7 +111,7 @@ export default function FIRScreen({ navigation }: { navigation: { navigate: (s: 
     await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true })
     await recorder.prepareToRecordAsync()
     recorder.record()
-    setStatusMsg('Recording spoken complaint… tap Stop Audio when done.')
+    setStatusMsg('Recording spoken complaintâ€¦ tap Stop Audio when done.')
   }
 
   const previewBrief = useMutation({
@@ -144,7 +144,7 @@ export default function FIRScreen({ navigation }: { navigation: { navigate: (s: 
             onChangeText={setRawText}
             multiline
             numberOfLines={5}
-            placeholder="Paste or dictate cyber-fraud complaint narrative…"
+            placeholder="Paste or dictate cyber-fraud complaint narrativeâ€¦"
             placeholderTextColor={COLORS.textMuted}
             style={[styles.input, { minHeight: 110, textAlignVertical: 'top' }]}
           />
@@ -213,7 +213,7 @@ export default function FIRScreen({ navigation }: { navigation: { navigate: (s: 
             <View style={{ gap: 4 }}>
               <Text style={styles.subHead}>Suggested Sections</Text>
               {brief.suggested_sections.map((s, idx) => (
-                <Text key={idx} style={styles.muted}>• {s.code} {s.section} — {s.reason}</Text>
+                <Text key={idx} style={styles.muted}>â€¢ {s.code} {s.section} â€” {s.reason}</Text>
               ))}
             </View>
           )}
@@ -222,7 +222,7 @@ export default function FIRScreen({ navigation }: { navigation: { navigate: (s: 
 
       <SectionTitle title="Submitted FIRs" subtitle={`${firs.data?.total ?? 0} total`} />
       {firs.isLoading ? (
-        <Loader label="Loading FIR queue…" />
+        <Loader label="Loading FIR queueâ€¦" />
       ) : (
         <View style={{ gap: 10 }}>
           {(firs.data?.items ?? []).slice(0, 25).map((f) => (
@@ -239,9 +239,9 @@ export default function FIRScreen({ navigation }: { navigation: { navigate: (s: 
                   {cyberDemoText(f.text)}
                 </Text>
                 <Text style={styles.muted}>
-                  {f.language ?? '—'} · {formatDate(f.created_at, 'dd MMM yyyy')}
-                  {f.extracted_entities?.crime_type ? ` · ${crimeTypeLabel(f.extracted_entities.crime_type)}` : ''}
-                  {f.extracted_entities?.primary_location ? ` · ${demoPlace(f.extracted_entities.primary_location)}` : ''}
+                  {f.language ?? 'â€”'} Â· {formatDate(f.created_at, 'dd MMM yyyy')}
+                  {f.extracted_entities?.crime_type ? ` Â· ${crimeTypeLabel(f.extracted_entities.crime_type)}` : ''}
+                  {f.extracted_entities?.primary_location ? ` Â· ${demoPlace(f.extracted_entities.primary_location)}` : ''}
                 </Text>
                 {selectedFir?.id === f.id && (
                   <View style={styles.toolRow}>
@@ -274,7 +274,7 @@ export default function FIRScreen({ navigation }: { navigation: { navigate: (s: 
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bgPrimary },
+  root: { flex: 1, backgroundColor: COLORS.bgScreen },
   scroll: { padding: 14, gap: 12, paddingBottom: 110 },
   input: {
     backgroundColor: COLORS.bgPrimary,

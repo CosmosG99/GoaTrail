@@ -60,11 +60,27 @@ export default function VictimUploadPage() {
         {downloadError && <p role="alert">{downloadError}</p>}
         {uploads.data?.length === 0 && <p>No evidence uploads yet.</p>}
         <ul className="divide-y divide-border-subtle">{uploads.data?.map((item) => <li key={item.id} className="py-2 text-sm">
-          {staff && item.filename ? <>
-            <button className="text-accent-blue hover:underline" onClick={() => void download(item.id, item.filename!)}>{item.filename}</button>
-            {' · '}{item.category}{item.reference && ` · ${item.reference}`}
-            {' · '}{ocrLabels[item.ocr_status] ?? item.ocr_status}
-          </> : item.indexed_tokens != null ? `${item.indexed_tokens} indexed tokens (including overlap)` : ocrLabels[item.ocr_status] ?? item.ocr_status}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              {staff && item.filename ? <>
+                <button className="text-accent-blue hover:underline" onClick={() => void download(item.id, item.filename!)}>{item.filename}</button>
+                {' · '}{item.category}{item.reference && ` · ${item.reference}`}
+                {' · '}{ocrLabels[item.ocr_status] ?? item.ocr_status}
+              </> : item.indexed_tokens != null ? `${item.indexed_tokens} indexed tokens (including overlap)` : ocrLabels[item.ocr_status] ?? item.ocr_status}
+            </div>
+            {item.freeze_status === 'frozen' && (
+              <span className="rounded-full border border-border-strong bg-text-primary px-2.5 py-0.5 text-2xs font-semibold text-text-inverse">
+                Funds Frozen{item.frozen_amount != null ? ` · ₹${item.frozen_amount.toLocaleString('en-IN')}` : ''}
+              </span>
+            )}
+          </div>
+          {(item.bank_name || item.victim_phone || item.reference) && (
+            <p className="mt-0.5 text-xs text-text-muted">
+              {item.bank_name && `Bank: ${item.bank_name}`}
+              {item.reference && ` · Ref: ${item.reference}`}
+              {item.victim_phone && ` · WhatsApp: ${item.victim_phone}`}
+            </p>
+          )}
           {item.note && <p className="mt-1 whitespace-pre-wrap break-words text-text-secondary">{item.note}</p>}
         </li>)}</ul>
       </section>
