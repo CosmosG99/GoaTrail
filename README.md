@@ -1,4 +1,4 @@
-# CrimeAI
+# GoaTrail
 
 © 2026 Rudresh Rajvansh and team. Licensed under [AGPL-3.0](LICENSE).
 
