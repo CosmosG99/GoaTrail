@@ -26,7 +26,7 @@ from app.core.security import UserRole
 from app.db.redis import get_redis
 from app.db.session import get_db
 from app.models.fir import FIRReport
-from app.nlp import gemini
+from app.nlp import evidence_verifier, gemini
 from app.nlp.documents import SUPPORTED_TYPES, sniff_content_type
 from app.nlp.multilingual import analyse
 from app.repositories.fir_repository import FIRRepository
@@ -101,8 +101,8 @@ async def submit_fir(body: FIRCreateRequest, user: Officer, service: ServiceDep)
 async def list_evidence(user: Viewer, db: DbDep) -> list[dict]:
     columns = (
         "e.id, e.filename, e.category, e.reference, e.note, e.victim_phone, "
-        "e.freeze_status, e.frozen_amount, e.frozen_at, e.created_at, e.sha256, e.ocr_status, "
-        "b.full_name AS bank_name"
+        "e.freeze_status, e.frozen_amount, e.frozen_at, e.ai_summary, e.ai_confidence, "
+        "e.created_at, e.sha256, e.ocr_status, b.full_name AS bank_name"
     )
     if user.can(UserRole.POLICE):
         result = await db.execute(
@@ -115,7 +115,8 @@ async def list_evidence(user: Viewer, db: DbDep) -> list[dict]:
         )
     else:
         result = await db.execute(
-            sql("""SELECT e.id, e.note, e.ocr_status, e.reference, e.freeze_status, e.frozen_amount, e.frozen_at, e.victim_phone,
+            sql("""SELECT e.id, e.note, e.ocr_status, e.reference, e.freeze_status, e.frozen_amount, e.frozen_at,
+                   e.victim_phone, e.ai_summary, e.ai_confidence,
                    b.full_name AS bank_name,
                    CASE WHEN e.ocr_status = 'indexed' THEN
                        (SELECT sum(c.tokens) FROM victim_evidence_chunks c WHERE c.evidence_id=e.id)
@@ -140,6 +141,25 @@ async def evidence_search(request: Request, user: Analyst, db: DbDep, q: str = Q
     await record_audit(db, request, user, action="evidence.search", resource_type="evidence",
                        metadata={"match_count": len(results)})
     return results
+
+
+@router.post("/evidence/verify", summary="Verify that an uploaded document is valid cyber evidence matching the chosen category")
+@limiter.limit("30/minute")
+async def verify_evidence(
+    request: Request,
+    user: Viewer,
+    file: Annotated[UploadFile, File()],
+    category: Annotated[str, Form(max_length=30)],
+) -> dict:
+    if category not in evidence_verifier.VALID_EVIDENCE_CATEGORIES:
+        raise ValidationError("Choose an evidence category.")
+    data = await read_capped(file, settings.MAX_UPLOAD_BYTES)
+    content_type = sniff_content_type(data)
+    if content_type not in SUPPORTED_TYPES:
+        raise ValidationError("Upload a PDF, PNG, JPEG, WebP, TIFF or UTF-8 text file.")
+    return await evidence_verifier.verify_evidence_document(
+        data, content_type, category, safe_filename(file.filename),
+    )
 
 
 @router.post("/evidence", status_code=status.HTTP_201_CREATED)
@@ -172,13 +192,26 @@ async def upload_evidence(
     content_type = sniff_content_type(data)
     if content_type not in SUPPORTED_TYPES:
         raise ValidationError("Upload a PDF, PNG, JPEG, WebP, TIFF or UTF-8 text file.")
-    item = {"id": uuid.uuid4(), "owner": user.user_id, "bank_id": bank_id, "filename": safe_filename(file.filename),
+    safe_name = safe_filename(file.filename)
+    verification = await evidence_verifier.verify_evidence_document(data, content_type, category, safe_name)
+    if not verification["matches_category"]:
+        detected = verification["detected_category"]
+        if verification["is_valid_cyber_evidence"] and detected != category:
+            raise ValidationError(
+                f"{verification['reason']} Detected category: '{detected}'. Please switch the category to '{detected}' or upload the matching file."
+            )
+        raise ValidationError(
+            f"Upload rejected: {verification['reason']}"
+        )
+    item = {"id": uuid.uuid4(), "owner": user.user_id, "bank_id": bank_id, "filename": safe_name,
             "category": category, "reference": (reference or "").strip() or None,
             "note": (note or "").strip() or None, "victim_phone": normalized_phone,
+            "ai_summary": verification["summary"][:300],
+            "ai_confidence": verification["confidence"],
             "content_type": content_type, "sha256": hashlib.sha256(data).hexdigest(), "data": data}
     await db.execute(sql(
-        "INSERT INTO victim_evidence (id, owner_id, bank_id, filename, category, reference, note, victim_phone, content_type, sha256, data) "
-        "VALUES (:id, :owner, :bank_id, :filename, :category, :reference, :note, :victim_phone, :content_type, :sha256, :data)"
+        "INSERT INTO victim_evidence (id, owner_id, bank_id, filename, category, reference, note, victim_phone, ai_summary, ai_confidence, content_type, sha256, data) "
+        "VALUES (:id, :owner, :bank_id, :filename, :category, :reference, :note, :victim_phone, :ai_summary, :ai_confidence, :content_type, :sha256, :data)"
     ), item)
     await db.commit()
     enqueue("app.workers.tasks.nlp_tasks.process_evidence", str(item["id"]))
@@ -188,11 +221,17 @@ async def upload_evidence(
         filename=item["filename"],
         bank_name=bank_name,
     )
-    return {"id": item["id"], "ocr_status": "pending", "whatsapp": whatsapp}
+    return {"id": item["id"], "ocr_status": "pending", "whatsapp": whatsapp, "verification": verification}
 
 
 @router.get("/evidence/{evidence_id}/document")
-async def evidence_document(evidence_id: uuid.UUID, request: Request, user: Analyst, db: DbDep) -> Response:
+async def evidence_document(
+    evidence_id: uuid.UUID,
+    request: Request,
+    user: Analyst,
+    db: DbDep,
+    inline: bool = Query(False),
+) -> Response:
     query = "SELECT filename, content_type, data FROM victim_evidence WHERE id = :id"
     params = {"id": evidence_id}
     if not user.can(UserRole.POLICE):
@@ -202,9 +241,10 @@ async def evidence_document(evidence_id: uuid.UUID, request: Request, user: Anal
     if row is None:
         raise NotFoundError("Evidence not found")
     await record_audit(db, request, user, action="evidence.read_document", resource_type="evidence", resource_id=str(evidence_id))
+    disp = "inline" if inline else "attachment"
     return Response(row["data"], media_type=row["content_type"], headers={
         "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
-        "Content-Disposition": f'attachment; filename="{row["filename"]}"',
+        "Content-Disposition": f'{disp}; filename="{row["filename"]}"',
     })
 
 

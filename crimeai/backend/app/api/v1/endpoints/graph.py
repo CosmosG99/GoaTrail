@@ -37,7 +37,7 @@ async def banks_twilio_status(user: Analyst) -> dict:
 async def banks_evidence_queue(user: Analyst, db: DbDep) -> list[dict]:
     base_sql = """
         SELECT e.id, e.filename, e.category, e.reference, e.note, e.victim_phone,
-               e.freeze_status, e.frozen_amount, e.frozen_at, e.created_at,
+               e.freeze_status, e.frozen_amount, e.frozen_at, e.ai_summary, e.ai_confidence, e.created_at,
                COALESCE(b.full_name, 'Goa Cyber Nodal Desk') AS bank_name
         FROM victim_evidence e
         LEFT JOIN users b ON b.id = e.bank_id

@@ -1,9 +1,10 @@
-import { CloudUpload, FileUp, MessageSquare } from 'lucide-react'
-import { useRef, useState, type DragEvent, type FormEvent } from 'react'
+import { AlertTriangle, CheckCircle2, CloudUpload, FileUp, Loader2, MessageSquare } from 'lucide-react'
+import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
+import { LocalFilePreview } from '@/components/fir/DocumentPreview'
 import PortalButton from '@/components/glass/PortalButton'
-import { firApi, getErrorMessage, type WhatsAppDelivery } from '@/services'
+import { firApi, getErrorMessage, type EvidenceVerification, type WhatsAppDelivery } from '@/services'
 import { cn } from '@/utils'
 
 const fileTypes = /\.(pdf|png|jpe?g|webp|tiff?|txt)$/i
@@ -14,15 +15,51 @@ export default function EvidenceUploadForm({ onUploaded }: { onUploaded: () => v
   const form = useRef<HTMLFormElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
+  const [category, setCategory] = useState(categories[0])
   const [dragging, setDragging] = useState(false)
   const [fileError, setFileError] = useState('')
   const [receipt, setReceipt] = useState<WhatsAppDelivery | null>(null)
+  const [verifying, setVerifying] = useState(false)
+  const [verification, setVerification] = useState<EvidenceVerification | null>(null)
+  const [verifyError, setVerifyError] = useState('')
   const banks = useQuery({ queryKey: ['evidence-banks'], queryFn: firApi.evidenceBanks })
+
+  useEffect(() => {
+    if (!file) {
+      setVerification(null)
+      setVerifyError('')
+      setVerifying(false)
+      return
+    }
+    let active = true
+    setVerifying(true)
+    setVerifyError('')
+    void firApi
+      .verifyEvidence(file, category)
+      .then((res) => {
+        if (!active) return
+        setVerification(res)
+      })
+      .catch((err) => {
+        if (!active) return
+        setVerification(null)
+        setVerifyError(getErrorMessage(err))
+      })
+      .finally(() => {
+        if (active) setVerifying(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [file, category])
+
   const upload = useMutation({
     mutationFn: firApi.uploadEvidence,
     onSuccess: (res) => {
       form.current?.reset()
+      setCategory(categories[0])
       setFile(null)
+      setVerification(null)
       setReceipt(
         res.whatsapp ?? {
           sent: false,
@@ -74,6 +111,7 @@ export default function EvidenceUploadForm({ onUploaded }: { onUploaded: () => v
       return
     }
     const data = new FormData(event.currentTarget)
+    data.set('category', category)
     data.set('file', file)
     if (!data.get('bank_id')) data.delete('bank_id')
     if (!String(data.get('victim_phone') || '').trim()) data.delete('victim_phone')
@@ -96,8 +134,13 @@ export default function EvidenceUploadForm({ onUploaded }: { onUploaded: () => v
         <fieldset className="min-w-0 space-y-5" disabled={upload.isPending}>
           <label className="block text-sm font-semibold">
             Evidence Category
-            <select className="auth-select mt-1.5 min-h-12" name="category">
-              {categories.map((category) => <option key={category}>{category}</option>)}
+            <select
+              className="auth-select mt-1.5 min-h-12"
+              name="category"
+              value={category}
+              onChange={(event) => setCategory(event.target.value)}
+            >
+              {categories.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
           </label>
 
@@ -125,6 +168,68 @@ export default function EvidenceUploadForm({ onUploaded }: { onUploaded: () => v
             </label>
             {fileError && <p id="evidence-file-error" role="alert" className="mt-2 text-sm font-medium">{fileError}</p>}
           </div>
+
+          {file && (
+            <div className="space-y-3">
+              <LocalFilePreview file={file} />
+
+              <div
+                role="status"
+                className={cn(
+                  'rounded-xl border p-3 text-xs space-y-1.5',
+                  verifying
+                    ? 'border-border-default bg-bg-elevated'
+                    : verification?.matches_category
+                      ? 'border-border-strong bg-bg-elevated'
+                      : 'border-severity-high/60 bg-severity-high/10',
+                )}
+              >
+                {verifying ? (
+                  <p className="flex items-center gap-2 font-medium text-text-primary">
+                    <Loader2 size={14} className="animate-spin" />
+                    Verifying document contents against &ldquo;{category}&rdquo;…
+                  </p>
+                ) : verifyError ? (
+                  <p className="text-severity-high font-medium">Verification failed: {verifyError}</p>
+                ) : verification ? (
+                  <>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-text-primary">
+                        {verification.matches_category ? (
+                          <CheckCircle2 size={14} aria-hidden="true" />
+                        ) : (
+                          <AlertTriangle size={14} className="text-severity-high" aria-hidden="true" />
+                        )}
+                        {verification.matches_category
+                          ? `Verified match: ${verification.detected_category}`
+                          : `Rejected: Does not match "${category}"`}
+                      </span>
+                      <span className="font-mono text-2xs uppercase text-text-muted">
+                        {verification.verified_by} · {Math.round(verification.confidence * 100)}%
+                      </span>
+                    </div>
+                    <p className="text-text-secondary">{verification.summary}</p>
+                    {!verification.matches_category && (
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <p className="text-severity-high font-medium">{verification.reason}</p>
+                        {verification.is_valid_cyber_evidence &&
+                          categories.includes(verification.detected_category) &&
+                          verification.detected_category !== category && (
+                            <button
+                              type="button"
+                              onClick={() => setCategory(verification.detected_category)}
+                              className="btn-secondary px-2.5 py-1 text-2xs"
+                            >
+                              Switch to {verification.detected_category}
+                            </button>
+                          )}
+                      </div>
+                    )}
+                  </>
+                ) : null}
+              </div>
+            </div>
+          )}
 
           <label className="block text-sm font-semibold">
             Evidence Note <span className="font-normal text-text-muted">(optional)</span>
@@ -164,8 +269,25 @@ export default function EvidenceUploadForm({ onUploaded }: { onUploaded: () => v
           {banks.isError && <p role="alert" className="text-sm">
             Could not load bank profiles. <button type="button" className="underline underline-offset-4" onClick={() => void banks.refetch()}>Retry</button>
           </p>}
-          <PortalButton type="submit" solid className="min-h-12 w-full" disabled={upload.isPending || banks.isLoading || banks.isError}>
-            {upload.isPending ? 'Uploading…' : 'Upload & Seal Evidence'}
+          <PortalButton
+            type="submit"
+            solid
+            className="min-h-12 w-full"
+            disabled={
+              upload.isPending ||
+              banks.isLoading ||
+              banks.isError ||
+              verifying ||
+              Boolean(verification && !verification.matches_category)
+            }
+          >
+            {upload.isPending
+              ? 'Uploading…'
+              : verifying
+                ? 'Verifying document…'
+                : verification && !verification.matches_category
+                  ? 'Fix document / category mismatch to upload'
+                  : 'Upload & Seal Evidence'}
           </PortalButton>
           {upload.error && <p role="alert" className="text-sm font-medium">{getErrorMessage(upload.error)}</p>}
           {receipt && (

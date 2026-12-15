@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, Clock, Lock, MessageSquare, ShieldAlert, Sparkles, CheckCircle2, X } from 'lucide-react'
+import { AlertTriangle, Clock, Eye, Lock, MessageSquare, ShieldAlert, Sparkles, CheckCircle2, X } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { BlobPreviewModal } from '@/components/fir/DocumentPreview'
+import { firApi } from '@/services'
 import { api, getErrorMessage } from '@/services/api'
 
 type Report = {
@@ -29,6 +31,8 @@ type BankEvidenceItem = {
   freeze_status: string
   frozen_amount: number | null
   frozen_at: string | null
+  ai_summary?: string | null
+  ai_confidence?: number | null
   created_at: string
   bank_name: string
 }
@@ -74,6 +78,23 @@ export default function BanksPage() {
   const [selectedPlan, setSelectedPlan] = useState<ScamRecommendation | null>(null)
   const [activeScope, setActiveScope] = useState<string | null>(null)
   const [freezeDraft, setFreezeDraft] = useState<FreezeDraft | null>(null)
+  const [previewDoc, setPreviewDoc] = useState<{
+    id: string
+    title: string
+    blob: Blob | null
+    loading: boolean
+    error: string
+  } | null>(null)
+
+  async function openEvidencePreview(id: string, title: string) {
+    setPreviewDoc({ id, title, blob: null, loading: true, error: '' })
+    try {
+      const blob = await firApi.evidenceDocument(id, true)
+      setPreviewDoc({ id, title, blob, loading: false, error: '' })
+    } catch (err) {
+      setPreviewDoc({ id, title, blob: null, loading: false, error: getErrorMessage(err) })
+    }
+  }
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['bank-summaries'],
@@ -264,9 +285,17 @@ export default function BanksPage() {
                       {ev.bank_name}
                       {ev.victim_phone ? ` · WhatsApp: ${ev.victim_phone}` : ' · No victim WhatsApp saved (uses TWILIO_DEFAULT_WHATSAPP_TO if set)'}
                     </p>
+                    {ev.ai_summary && <p className="text-text-secondary">AI Check: {ev.ai_summary}</p>}
                     {ev.note && <p className="text-text-secondary">{ev.note}</p>}
                   </div>
                   <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void openEvidencePreview(ev.id, ev.filename)}
+                      className="btn-secondary px-2.5 py-1.5 text-xs"
+                    >
+                      <Eye size={12} /> Preview
+                    </button>
                     {isFrozen ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-text-primary px-2.5 py-1 text-2xs font-semibold text-text-inverse">
                         <Lock size={11} />
@@ -612,6 +641,14 @@ export default function BanksPage() {
           </div>
         </div>
       )}
+      <BlobPreviewModal
+        open={Boolean(previewDoc)}
+        title={previewDoc?.title ?? ''}
+        blob={previewDoc?.blob ?? null}
+        loading={previewDoc?.loading}
+        error={previewDoc?.error}
+        onClose={() => setPreviewDoc(null)}
+      />
     </div>
   )
 }

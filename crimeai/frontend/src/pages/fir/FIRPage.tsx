@@ -6,6 +6,7 @@ import { firApi, getErrorMessage } from '@/services'
 import { PageLoader } from '@/components/ui/LoadingSpinner'
 import EmptyState from '@/components/ui/EmptyState'
 import FIRDetailPanel from '@/components/fir/FIRDetailPanel'
+import { LocalFilePreview } from '@/components/fir/DocumentPreview'
 import { GeminiBriefCard, useGeminiStatus } from '@/components/fir/GeminiBrief'
 import CameraScanDialog from '@/components/fir/CameraScanDialog'
 import RecordMatchPanel from '@/components/fir/RecordMatchPanel'
@@ -203,6 +204,8 @@ ${data.statement}` : data.statement
                 />
               </label>
             </div>
+
+            {file && <LocalFilePreview file={file} />}
 
             <div>
               <label className="block text-xs font-medium text-text-secondary mb-1.5">

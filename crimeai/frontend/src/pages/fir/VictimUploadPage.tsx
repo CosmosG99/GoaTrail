@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { Eye } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { BlobPreviewModal } from '@/components/fir/DocumentPreview'
 import { firApi, getErrorMessage } from '@/services'
 import { useAuthStore } from '@/store/auth'
 import EvidenceUploadForm from './EvidenceUploadForm'
@@ -11,6 +13,13 @@ export default function VictimUploadPage() {
   const key = ['victim-evidence', userId, staff, officer]
   const client = useQueryClient()
   const [downloadError, setDownloadError] = useState('')
+  const [previewState, setPreviewState] = useState<{
+    id: string
+    title: string
+    blob: Blob | null
+    loading: boolean
+    error: string
+  } | null>(null)
   const uploads = useQuery({
     queryKey: key, queryFn: firApi.evidence,
     refetchInterval: (query) => query.state.data?.some((item) => item.ocr_status === 'pending') ? 5000 : false,
@@ -28,6 +37,15 @@ export default function VictimUploadPage() {
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (error) {
       setDownloadError(getErrorMessage(error))
+    }
+  }
+  async function openPreview(id: string, title: string) {
+    setPreviewState({ id, title, blob: null, loading: true, error: '' })
+    try {
+      const blob = await firApi.evidenceDocument(id, true)
+      setPreviewState({ id, title, blob, loading: false, error: '' })
+    } catch (error) {
+      setPreviewState({ id, title, blob: null, loading: false, error: getErrorMessage(error) })
     }
   }
   return (
@@ -68,11 +86,22 @@ export default function VictimUploadPage() {
                 {' · '}{ocrLabels[item.ocr_status] ?? item.ocr_status}
               </> : item.indexed_tokens != null ? `${item.indexed_tokens} indexed tokens (including overlap)` : ocrLabels[item.ocr_status] ?? item.ocr_status}
             </div>
-            {item.freeze_status === 'frozen' && (
-              <span className="rounded-full border border-border-strong bg-text-primary px-2.5 py-0.5 text-2xs font-semibold text-text-inverse">
-                Funds Frozen{item.frozen_amount != null ? ` · ₹${item.frozen_amount.toLocaleString('en-IN')}` : ''}
-              </span>
-            )}
+            <div className="flex items-center gap-2">
+              {staff && item.filename && (
+                <button
+                  type="button"
+                  onClick={() => void openPreview(item.id, item.filename!)}
+                  className="btn-secondary px-2.5 py-1 text-2xs"
+                >
+                  <Eye size={12} /> Preview
+                </button>
+              )}
+              {item.freeze_status === 'frozen' && (
+                <span className="rounded-full border border-border-strong bg-text-primary px-2.5 py-0.5 text-2xs font-semibold text-text-inverse">
+                  Funds Frozen{item.frozen_amount != null ? ` · ₹${item.frozen_amount.toLocaleString('en-IN')}` : ''}
+                </span>
+              )}
+            </div>
           </div>
           {(item.bank_name || item.victim_phone || item.reference) && (
             <p className="mt-0.5 text-xs text-text-muted">
@@ -81,9 +110,23 @@ export default function VictimUploadPage() {
               {item.victim_phone && ` · WhatsApp: ${item.victim_phone}`}
             </p>
           )}
+          {item.ai_summary && (
+            <p className="mt-0.5 text-xs text-text-secondary">
+              AI Check: {item.ai_summary}
+            </p>
+          )}
           {item.note && <p className="mt-1 whitespace-pre-wrap break-words text-text-secondary">{item.note}</p>}
         </li>)}</ul>
       </section>
+      <BlobPreviewModal
+        open={Boolean(previewState)}
+        title={previewState?.title ?? ''}
+        blob={previewState?.blob ?? null}
+        loading={previewState?.loading}
+        error={previewState?.error}
+        onClose={() => setPreviewState(null)}
+        onDownload={previewState ? () => void download(previewState.id, previewState.title) : undefined}
+      />
     </div>
   )
 }

@@ -1,7 +1,7 @@
 export { api, getErrorMessage } from './api'
 export { crimesApi } from './crimes'
 export { alertsApi } from './alerts'
-export { firApi, type WhatsAppDelivery } from './fir'
+export { firApi, type EvidenceVerification, type WhatsAppDelivery } from './fir'
 export { mlApi } from './ml'
 export { authApi } from './auth'
 export { intelApi } from './intel'

@@ -9,6 +9,16 @@ export interface WhatsAppDelivery {
   detail: string
 }
 
+export interface EvidenceVerification {
+  verified_by: 'gemini' | 'groq' | 'heuristic' | 'unverified'
+  is_valid_cyber_evidence: boolean
+  matches_category: boolean
+  detected_category: string
+  confidence: number
+  summary: string
+  reason: string
+}
+
 export const firApi = {
   evidence: () =>
     api
@@ -23,6 +33,8 @@ export const firApi = {
           freeze_status?: string
           frozen_amount?: number | null
           frozen_at?: string | null
+          ai_summary?: string | null
+          ai_confidence?: number | null
           bank_name?: string | null
           ocr_status: string
           indexed_tokens?: number | null
@@ -31,9 +43,29 @@ export const firApi = {
       .then((r) => r.data),
   evidenceBanks: () => api.get<{ id: string; name: string }[]>('/fir/evidence/banks').then((r) => r.data),
   searchEvidence: (q: string) => api.get<{ id: string; filename: string; reference: string | null; position: number; tokens: number; content: string }[]>('/fir/evidence/search', { params: { q } }).then((r) => r.data),
+  verifyEvidence: (file: File, category: string) => {
+    const form = new FormData()
+    form.append('file', file)
+    form.append('category', category)
+    return api
+      .post<EvidenceVerification>('/fir/evidence/verify', form, { headers: { 'Content-Type': 'multipart/form-data' } })
+      .then((r) => r.data)
+  },
   uploadEvidence: (data: FormData) =>
-    api.post<{ id: string; ocr_status: string; whatsapp?: WhatsAppDelivery }>('/fir/evidence', data, { headers: { 'Content-Type': 'multipart/form-data' } }).then((r) => r.data),
-  evidenceDocument: (id: string) => api.get<Blob>(`/fir/evidence/${id}/document`, { responseType: 'blob' }).then((r) => r.data),
+    api
+      .post<{ id: string; ocr_status: string; whatsapp?: WhatsAppDelivery; verification?: EvidenceVerification }>(
+        '/fir/evidence',
+        data,
+        { headers: { 'Content-Type': 'multipart/form-data' } },
+      )
+      .then((r) => r.data),
+  evidenceDocument: (id: string, inline = false) =>
+    api
+      .get<Blob>(`/fir/evidence/${id}/document`, {
+        params: inline ? { inline: true } : undefined,
+        responseType: 'blob',
+      })
+      .then((r) => r.data),
   list: (params?: Record<string, unknown>) =>
     api.get<{ items: FIRReport[]; total: number }>('/fir/', { params }).then((r) => r.data),
 
